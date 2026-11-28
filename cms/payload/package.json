@@ -1,0 +1,35 @@
+{
+  "name": "starter-payload",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.22.3 <25"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3001",
+    "build": "next build",
+    "start": "next start --port 3001",
+    "migrate": "payload migrate",
+    "migrate:create": "payload migrate:create",
+    "importmap": "payload generate:importmap",
+    "seed": "node --env-file-if-exists=.env seed.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@payloadcms/db-sqlite": "3.94.2",
+    "@payloadcms/next": "3.94.2",
+    "graphql": "16.15.0",
+    "next": "16.4.6",
+    "payload": "3.94.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "5.9.3"
+  }
+}

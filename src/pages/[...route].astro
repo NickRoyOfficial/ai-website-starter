@@ -1,0 +1,85 @@
+---
+import Base from "../layouts/Base.astro";
+import ContactForm from "../components/ContactForm.astro";
+import PageList from "../components/PageList.astro";
+import { renderMarkdown } from "../lib/markup.ts";
+import { getContent, indexable } from "../lib/website.ts";
+import { site } from "../lib/site.ts";
+import type { Content, Page } from "../lib/content-schema.ts";
+
+type Props = { content: Content; page: Page; policy?: never } | { content: Content; policy: Content["policies"][number]; page?: never };
+export async function getStaticPaths() {
+  const content = await getContent();
+  const pages = content.pages.map((page) => ({
+    params: { route: page.path.slice(1, -1) || undefined },
+    props: { content, page },
+  }));
+  const policies = content.policies.filter((policy) => !indexable || policy.status === "reviewed").map((policy) => ({
+    params: { route: policy.id },
+    props: { content, policy },
+  }));
+  return [...pages, ...policies];
+}
+
+const { content, page, policy } = Astro.props as Props;
+const highlights = content.pages.filter((entry) => site.design.layout === "studio" ? entry.kind === "service" : entry.kind === "article").slice(0, 3);
+const collection = page?.collection ? content.pages.filter((entry) => entry.kind === page.collection)
+  .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")) : [];
+---
+{policy ? (
+  <Base content={content} title={policy.title} path={"/" + policy.id + "/"} listed={policy.status === "reviewed"}>
+    <article class="wrap section">
+      <div class="measure flow">
+        <h1>{policy.title}</h1>
+        {policy.status === "draft" && <p class="panel" role="status">Draft template for project review.</p>}
+        {policy.effectiveDate && <p>Effective <time datetime={policy.effectiveDate}>{policy.effectiveDate}</time></p>}
+        <Fragment set:html={renderMarkdown(policy.body)} />
+        {policy.id === "cookies" && site.privacy.mode === "opt-in" && <>
+          <h2>Optional services</h2>
+          <ul>{site.privacy.integrations.map((entry) => <li><strong>{entry.name}</strong> ({entry.provider}). {entry.purpose}. Data: {entry.data}. Retention: {entry.retention}.</li>)}</ul>
+          <button class="button secondary" type="button" data-privacy-open>Change cookie preferences</button>
+        </>}
+      </div>
+    </article>
+  </Base>
+) : (
+  <Base content={content} page={page} title={page.title} description={page.summary} path={page.path} listed={page.index}>
+    {page.kind === "home" ? <>
+      <section class:list={["hero", "hero-" + site.design.layout]}>
+        <div class="wrap">
+          <div>
+            {(content.settings.sample || page.sample) && <p>Sample website</p>}
+            <h1>{page.heading ?? page.title}</h1>
+            <p class="measure lede">{page.summary}</p>
+            {page.cta && <a class="button page-cta" href={page.cta.path}>{page.cta.label}</a>}
+          </div>
+          {page.image ? <img src={page.image.src} alt={page.image.alt} width={page.image.width} height={page.image.height} fetchpriority="high" /> :
+            site.design.layout === "studio" && highlights.length > 0 && <div class="hero-side">
+              <h2>In the workshop</h2>
+              <ul>{highlights.map((entry) => <li><a href={entry.path}>{entry.title}</a></li>)}</ul>
+            </div>
+          }
+        </div>
+      </section>
+      {page.body && <div class="wrap section"><div class="measure flow" set:html={renderMarkdown(page.body)} /></div>}
+      {highlights.length > 0 && <section class="wrap section"><h2>{site.design.layout === "studio" ? "Services" : "Recent articles"}</h2><PageList pages={highlights} /></section>}
+    </> : <>
+      <header class="wrap intro">
+        <h1>{page.heading ?? page.title}</h1>
+        <p class="measure lede">{page.summary}</p>
+        {page.publishedAt && <p><time datetime={page.publishedAt}>{page.publishedAt}</time>{page.author && " · " + page.author}</p>}
+        {page.image && <img src={page.image.src} alt={page.image.alt} width={page.image.width} height={page.image.height} fetchpriority="high" />}
+      </header>
+      <div class="wrap stack">
+        {page.body && <div class="measure flow" set:html={renderMarkdown(page.body)} />}
+        {page.kind === "listing" && (collection.length > 0
+          ? <section aria-label={page.title}><h2 class="sr-only">Entries</h2><PageList pages={collection} /></section>
+          : <p>No entries have been published yet.</p>)}
+        {page.kind === "contact" && <div class="measure">
+          {site.contact.mode === "off" ? (content.settings.contactEmail && <a class="button" href={"mailto:" + content.settings.contactEmail}>Send an email</a>) : <ContactForm />}
+        </div>}
+        {page.cta && <div><a class="button" href={page.cta.path}>{page.cta.label}</a></div>}
+      </div>
+    </>}
+  </Base>
+)}

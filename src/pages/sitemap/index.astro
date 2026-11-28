@@ -1,0 +1,14 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getContent, indexable } from "../../lib/website.ts";
+const content = await getContent();
+---
+<Base content={content} title="Sitemap" path="/sitemap/">
+  <section class="wrap section">
+    <h1>Sitemap</h1>
+    <ul>
+      {content.pages.filter((page) => page.index).map((page) => <li><a href={page.path}>{page.title}</a></li>)}
+      {content.policies.filter((policy) => !indexable || policy.status === "reviewed").map((policy) => <li><a href={"/" + policy.id + "/"}>{policy.title}</a></li>)}
+    </ul>
+  </section>
+</Base>

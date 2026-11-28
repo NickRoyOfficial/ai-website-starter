@@ -1,0 +1,83 @@
+---
+import "../styles/tokens.generated.css";
+import "../styles/global.css";
+import PrivacyControls from "../components/PrivacyControls.astro";
+import { site } from "../lib/site.ts";
+import { indexable } from "../lib/website.ts";
+import { jsonForHtml } from "../lib/markup.ts";
+import type { Content, Page } from "../lib/content-schema.ts";
+
+interface Props {
+  content: Content;
+  title: string;
+  description?: string;
+  path: string;
+  listed?: boolean;
+  page?: Page;
+}
+
+const { content, title, description = content.settings.description, path, listed = true, page } = Astro.props;
+const { settings } = content;
+const canonical = new URL(path, site.origin).href;
+const fullTitle = title === settings.name ? title : title + " | " + settings.name;
+const image = page?.image ?? settings.shareImage;
+const structuredData = page?.kind === "home"
+  ? { "@context": "https://schema.org", "@type": settings.businessType, name: settings.name, url: canonical, description }
+  : page?.kind === "article"
+    ? { "@context": "https://schema.org", "@type": "Article", headline: page.title, description, datePublished: page.publishedAt,
+      dateModified: page.updatedAt, mainEntityOfPage: canonical, author: page.author ? { "@type": "Person", name: page.author } : undefined,
+      image: image ? new URL(image.src, site.origin).href : undefined }
+    : undefined;
+---
+<!doctype html>
+<html lang={site.locale} data-brand={site.design.theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={indexable && listed ? "index,follow" : "noindex,follow"} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={settings.logo?.src ?? "/favicon.png"} />
+    {site.features.feed && <link rel="alternate" type="application/rss+xml" title={settings.name} href="/rss.xml" />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={page?.kind === "article" ? "article" : "website"} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={new URL(image.src, site.origin).href} />}
+    {image && <meta property="og:image:alt" content={image.alt} />}
+    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+    {structuredData && indexable && listed && <script is:inline type="application/ld+json" set:html={jsonForHtml(structuredData)} />}
+  </head>
+  <body>
+    <a class="button skip-link" href="#main">Skip to content</a>
+    <div class="site-frame">
+      <header class="site-header">
+        <div class="wrap">
+          <a class="brand" href="/" aria-label={settings.name + " home"}>
+            {settings.logo ? <img src={settings.logo.src} width={settings.logo.width} height={settings.logo.height} alt={settings.logo.alt} /> : settings.name}
+          </a>
+          <nav aria-label="Main navigation">
+            {settings.nav.map((link) => <a href={link.path} aria-current={path === link.path ? "page" : undefined}>{link.label}</a>)}
+            {site.features.search && <a href="/search/" aria-current={path === "/search/" ? "page" : undefined}>Search</a>}
+          </nav>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+      <footer class="site-footer">
+        <div class="wrap">
+          <span>{settings.name}</span>
+          <nav aria-label="Footer navigation">
+            <a href="/sitemap/">Sitemap</a>
+            {content.policies.filter((policy) => !indexable || policy.status === "reviewed").map((policy) =>
+              <a href={"/" + policy.id + "/"}>{policy.title}</a>)}
+            {site.privacy.mode === "opt-in" && <button class="privacy-link" data-privacy-open type="button">Cookie preferences</button>}
+          </nav>
+        </div>
+      </footer>
+    </div>
+    {site.privacy.mode === "opt-in" && <PrivacyControls privacy={site.privacy} />}
+  </body>
+</html>

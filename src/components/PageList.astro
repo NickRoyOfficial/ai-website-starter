@@ -1,0 +1,14 @@
+---
+import type { Page } from "../lib/content-schema.ts";
+
+interface Props { pages: Page[] }
+const { pages } = Astro.props;
+---
+<div class="grid">
+  {pages.map((entry) =>
+    <article class="card">
+      {entry.image && <img src={entry.image.src} alt={entry.image.alt} width={entry.image.width} height={entry.image.height} loading="lazy" decoding="async" />}
+      <h3><a href={entry.path}>{entry.title}</a></h3>
+      <p>{entry.summary}</p>
+    </article>)}
+</div>

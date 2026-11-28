@@ -1,0 +1,8 @@
+packages: []
+allowBuilds:
+  esbuild: true
+  sharp: true
+  '@libsql/client': true
+  unrs-resolver: true
+overrides:
+  '@esbuild-kit/core-utils>esbuild': 0.25.12

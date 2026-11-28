@@ -1,0 +1,67 @@
+---
+import { site } from "../lib/site.ts";
+
+const preview = site.mode === "preview" || import.meta.env.DEV || site.contact.mode !== "worker";
+const siteKey = site.contact.mode === "worker" ? site.contact.siteKey : undefined;
+---
+<form class="stack panel" data-contact-form data-preview={String(preview)} method="post" action="/api/contact">
+  {preview && <p>Preview form. Your message will stay in this browser.</p>}
+  <label class="form-label">
+    Name
+    <input name="name" autocomplete="name" required maxlength="120" />
+  </label>
+  <label class="form-label">
+    Email
+    <input name="email" type="email" autocomplete="email" required maxlength="254" />
+  </label>
+  <label class="form-label">
+    Project details
+    <textarea name="message" rows="6" required minlength="10" maxlength="4000"></textarea>
+  </label>
+  <div class="honeypot" aria-hidden="true">
+    <label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  {!preview && <div class="cf-turnstile" data-sitekey={siteKey} data-action="contact" />}
+  <div class="row">
+    <button class="button" type="submit">{preview ? "Test submission" : "Send message"}</button>
+    <p class="form-message" data-contact-status role="status" aria-live="polite"></p>
+  </div>
+</form>
+{!preview && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+<script>
+  const forms = document.querySelectorAll<HTMLFormElement>("[data-contact-form]");
+  for (const form of forms) {
+    const status = form.querySelector<HTMLElement>("[data-contact-status]")!;
+    const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      status.removeAttribute("data-error");
+      if (form.dataset.preview === "true") {
+        status.textContent = "Preview submission received. No message was sent.";
+        form.reset();
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Sending…";
+      try {
+        const data = new URLSearchParams();
+        for (const [name, value] of new FormData(form)) {
+          if (typeof value === "string") data.set(name, value);
+        }
+        const response = await fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" } });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Message could not be sent. Please try again.");
+        status.textContent = result.message;
+        form.reset();
+      } catch (error) {
+        status.dataset.error = "";
+        status.textContent = error instanceof Error ? error.message : "Message could not be sent. Please try again.";
+      } finally {
+        const optional = window as Window & { turnstile?: { reset: () => void } };
+        optional.turnstile?.reset();
+        button.disabled = false;
+      }
+    });
+  }
+</script>

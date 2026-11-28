@@ -1,0 +1,43 @@
+{
+  "settings": {
+    "name": "Field Notes",
+    "description": "A sample publication about the places and systems people share.",
+    "sample": true,
+    "nav": [
+      { "label": "Articles", "path": "/articles/" },
+      { "label": "About", "path": "/about/" }
+    ]
+  },
+  "pages": [
+    {
+      "id": "field-notes", "path": "/", "kind": "home", "title": "Field Notes",
+      "heading": "The places we make together.",
+      "summary": "An independent journal about public spaces, local infrastructure, and where the two meet.",
+      "cta": { "label": "Read the journal", "path": "/articles/" }
+    },
+    {
+      "id": "articles", "path": "/articles/", "kind": "listing", "title": "Articles",
+      "summary": "Reports and essays on everyday places.", "collection": "article"
+    },
+    {
+      "id": "public-stairs", "path": "/articles/public-stairs/", "kind": "article",
+      "title": "The public stairs",
+      "summary": "What a plain set of stairs does for the neighborhood around it.",
+      "publishedAt": "2026-10-08",
+      "body": "A path between two streets becomes a place to stop when it has a landing wide enough for two people. Where the route changes direction, the view changes too."
+    },
+    {
+      "id": "winter-library", "path": "/articles/winter-library/", "kind": "article",
+      "title": "A library in winter",
+      "summary": "A quiet room and a warm seat are public services in their own right.",
+      "publishedAt": "2026-11-05",
+      "body": "One end of the reading room catches the early light. The far tables stay in use well after it moves across the floor."
+    },
+    {
+      "id": "field-notes-about", "path": "/about/", "kind": "page", "title": "About Field Notes",
+      "summary": "A publication for people who pay attention to how places work."
+    }
+  ],
+  "policies": [],
+  "redirects": []
+}
