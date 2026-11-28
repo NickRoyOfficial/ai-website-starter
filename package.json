@@ -1,0 +1,44 @@
+{
+  "name": "ai-website-starter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.22.3 <25"
+  },
+  "scripts": {
+    "dev": "node tools/astro.ts dev",
+    "build": "node tools/astro.ts build",
+    "preview": "node tools/astro.ts preview",
+    "doctor": "node tools/doctor.ts",
+    "theme:check": "node tools/theme-check.ts",
+    "check": "node tools/astro.ts check",
+    "test": "node --test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "check:output": "node tools/check-output.ts",
+    "verify": "pnpm theme:check && pnpm check && pnpm test && pnpm build && pnpm check:output && pnpm test:browser",
+    "launch:check": "node tools/launch.ts",
+    "content:export": "node tools/content-export.ts",
+    "worker:preview": "pnpm build && wrangler dev",
+    "deploy": "node tools/deploy.ts"
+  },
+  "dependencies": {
+    "astro": "7.4.13",
+    "marked": "18.3.0",
+    "sanitize-html": "2.18.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11",
+    "@types/sanitize-html": "2.16.2",
+    "cheerio": "1.2.0",
+    "postcss": "8.5.34",
+    "postcss-value-parser": "4.2.0",
+    "typescript": "^5.9.3",
+    "wrangler": "4.169.0"
+  }
+}

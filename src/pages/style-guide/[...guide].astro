@@ -1,0 +1,80 @@
+---
+import Base from "../../layouts/Base.astro";
+import PrivacyControls from "../../components/PrivacyControls.astro";
+import { site } from "../../lib/site.ts";
+import { getContent, indexable } from "../../lib/website.ts";
+import { theme } from "../../../tools/theme.ts";
+
+export function getStaticPaths() {
+  return indexable && !site.design.publicStyleGuide ? [] : [{ params: { guide: undefined } }];
+}
+const content = await getContent();
+const tokens = Object.entries(theme.base);
+const previewPrivacy = {
+  mode: "opt-in" as const, revision: 1,
+  integrations: [{ id: "guide", category: "analytics" as const, name: "Example analytics", provider: "Example", kind: "script" as const,
+    url: "https://example.invalid/analytics", purpose: "Demonstrate preferences", data: "None", retention: "None",
+    saleOrSharing: false, networkOrigins: [], cookieNames: [], storageKeys: [] }],
+};
+---
+<Base content={content} title="Style guide" path="/style-guide/" listed={false}>
+  <article class="wrap section stack">
+    <header>
+      <h1>Style guide</h1>
+      <p class="lede">{theme.themes[site.design.theme].label}</p>
+      <div class="row" aria-label="Color mode">
+        <button class="button secondary" type="button" data-tone="light">Light</button>
+        <button class="button secondary" type="button" data-tone="dark">Dark</button>
+        <button class="button secondary" type="button" data-tone="system">System</button>
+      </div>
+    </header>
+    <section aria-labelledby="guide-color">
+      <h2 id="guide-color">Color roles</h2>
+      <div class="grid guide-palette">
+        {["page", "panel-color", "action", "text"].map((role) =>
+          <div class="panel"><div class:list={["swatch", role]} aria-hidden="true" />{role === "panel-color" ? "Panel" : role}</div>)}
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="guide-type">
+      <h2 id="guide-type">Type and controls</h2>
+      <h3>Section heading</h3>
+      <p class="lede">Lead text wraps at the same measure as a site page.</p>
+      <p>Body text, <strong>strong text</strong>, and <a href="/sitemap/">a link</a>.</p>
+      <div class="stack">
+        <div class="row"><button class="button" type="button">Primary</button><button class="button secondary" type="button">Secondary</button><button class="button" type="button" disabled>Disabled</button></div>
+        <label class="form-label">Email field <input type="email" placeholder="name@example.com" /></label>
+      </div>
+    </section>
+    <section class="panel" data-privacy-demo aria-labelledby="guide-privacy">
+      <h2 id="guide-privacy">Privacy controls</h2>
+      <div class="row">
+        <button class="button secondary" type="button" data-privacy-show>Show consent banner</button>
+        <button class="privacy-link" type="button" data-privacy-open>Open preferences</button>
+      </div>
+      <PrivacyControls privacy={previewPrivacy} demo />
+    </section>
+    <section aria-labelledby="guide-tokens">
+      <h2 id="guide-tokens">Tokens</h2>
+      <dl class="grid guide-palette">
+        {tokens.map(([token]) => <div class="panel"><dt>{"--" + token}</dt><dd data-guide-token={token}></dd></div>)}
+      </dl>
+    </section>
+  </article>
+</Base>
+<script>
+  function updateTokens() {
+    const values = getComputedStyle(document.documentElement);
+    for (const item of document.querySelectorAll<HTMLElement>("[data-guide-token]")) {
+      item.textContent = values.getPropertyValue("--" + item.dataset.guideToken).trim();
+    }
+  }
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-tone]")) {
+    button.addEventListener("click", () => {
+      if (button.dataset.tone === "system") delete document.documentElement.dataset.colorMode;
+      else document.documentElement.dataset.colorMode = button.dataset.tone;
+      updateTokens();
+    });
+  }
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", updateTokens);
+  updateTokens();
+</script>

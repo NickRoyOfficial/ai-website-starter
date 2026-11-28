@@ -1,0 +1,6 @@
+# Worker secrets for local testing with a production configuration.
+# Set live values separately with Wrangler secrets or the Workers dashboard.
+# TURNSTILE_SECRET=
+# RESEND_API_KEY=
+# CONTACT_FROM=
+# CONTACT_TO=

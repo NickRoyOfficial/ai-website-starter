@@ -1,0 +1,4 @@
+/.github/workflows/ @NickRoyOfficial
+/tools/*check*.ts @NickRoyOfficial
+/tools/launch.ts @NickRoyOfficial
+/tests/ @NickRoyOfficial

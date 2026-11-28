@@ -1,0 +1,32 @@
+---
+import Base from "../../layouts/Base.astro";
+import { site } from "../../lib/site.ts";
+import { getContent } from "../../lib/website.ts";
+
+export function getStaticPaths() {
+  return site.features.search ? [{ params: { search: undefined } }] : [];
+}
+const content = await getContent();
+---
+<Base content={content} title="Search" path="/search/" listed={false}>
+  <section class="wrap section">
+    <h1>Search</h1>
+    <label class="form-label measure">Filter pages <input type="search" data-site-search /></label>
+    <p role="status" data-search-status></p>
+    <ul>
+      {content.pages.filter((page) => page.index).map((page) =>
+        <li data-search-result><a href={page.path}>{page.title}</a><p>{page.summary}</p></li>)}
+    </ul>
+  </section>
+</Base>
+<script>
+  const field = document.querySelector<HTMLInputElement>("[data-site-search]")!;
+  const results = Array.from(document.querySelectorAll<HTMLElement>("[data-search-result]"));
+  const status = document.querySelector<HTMLElement>("[data-search-status]")!;
+  field.addEventListener("input", () => {
+    const query = field.value.toLocaleLowerCase().trim();
+    for (const result of results) result.hidden = !result.textContent?.toLocaleLowerCase().includes(query);
+    const count = results.filter((result) => !result.hidden).length;
+    status.textContent = count === 1 ? "1 page found" : String(count) + " pages found";
+  });
+</script>

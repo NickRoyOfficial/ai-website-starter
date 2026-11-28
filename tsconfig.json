@@ -1,0 +1,9 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "src/**/*", "site.config.ts", "astro.config.ts", "tools/**/*.ts", "worker/**/*.ts", "tests/**/*.ts", "playwright.config.ts"],
+  "exclude": ["dist", "cms", "node_modules"],
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true
+  }
+}

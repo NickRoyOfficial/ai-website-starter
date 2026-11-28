@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import { getContent } from "../lib/website.ts";
+const content = await getContent();
+---
+<Base content={content} title="Page not found" path="/404/" listed={false}>
+  <section class="wrap section">
+    <h1>Page not found</h1>
+    <p>The address may have changed.</p>
+    <div class="row"><a class="button" href="/">Go home</a><a href="/sitemap/">View sitemap</a></div>
+  </section>
+</Base>

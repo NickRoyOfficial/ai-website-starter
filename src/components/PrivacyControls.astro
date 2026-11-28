@@ -1,0 +1,163 @@
+---
+import type { ResolvedConfig } from "../lib/config.ts";
+import { jsonForHtml } from "../lib/markup.ts";
+
+interface Props {
+  privacy: ResolvedConfig["privacy"];
+  demo?: boolean;
+}
+
+const { privacy, demo = false } = Astro.props;
+const categories = [...new Set(privacy.integrations.map((integration) => integration.category))];
+const labels = { functional: "Optional functionality", analytics: "Analytics", marketing: "Marketing" };
+---
+<div data-privacy-root data-demo={String(demo)}>
+  <script is:inline type="application/json" data-privacy-settings set:html={jsonForHtml(privacy)} />
+  <section class="panel privacy-banner" data-privacy-banner aria-label="Cookie choices" hidden>
+    <h2>Cookie choices</h2>
+    <p>Choose whether to allow optional services on this site.</p>
+    <div class="row">
+      <button type="button" class="button" data-privacy-accept>Accept optional</button>
+      <button type="button" class="button" data-privacy-reject>Reject optional</button>
+      <button type="button" class="privacy-link" data-privacy-open>Preferences</button>
+    </div>
+  </section>
+  <dialog class="panel privacy-dialog" data-privacy-dialog aria-label="Cookie preferences">
+    <form data-privacy-form class="stack">
+      <h2>Cookie preferences</h2>
+      <p>Essential site features remain available. You can change these choices at any time.</p>
+      {categories.map((category) => <label><input type="checkbox" name={category} /> {labels[category]}</label>)}
+      <p data-privacy-signal hidden>Your browser limits integrations that sell or share personal information.</p>
+      <div class="row">
+        <button type="submit" class="button">Save choices</button>
+        <button type="button" class="button secondary" data-privacy-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+<script>
+  import type { Integration, ResolvedConfig } from "../lib/config.ts";
+  type Category = Integration["category"];
+  type Choices = Record<Category, boolean>;
+  type Preference = { revision: number; choices: Choices };
+
+  const categories: Category[] = ["functional", "analytics", "marketing"];
+  function choices(allow: boolean): Choices {
+    return { functional: allow, analytics: allow, marketing: allow };
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-privacy-root]")) {
+    const banner = root.querySelector<HTMLElement>("[data-privacy-banner]")!;
+    const dialog = root.querySelector<HTMLDialogElement>("[data-privacy-dialog]")!;
+    const form = root.querySelector<HTMLFormElement>("[data-privacy-form]")!;
+    const privacy: ResolvedConfig["privacy"] = JSON.parse(root.querySelector("[data-privacy-settings]")!.textContent!);
+    const demo = root.dataset.demo === "true";
+    const storageKey = "site-cookie-preferences";
+    const gpc = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+    const loaded = new Map<string, HTMLElement[]>();
+    let selected = choices(false);
+
+    function readPreference(): Preference | undefined {
+      try {
+        const value = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+        if (value?.revision === privacy.revision && categories.every((category) => typeof value.choices?.[category] === "boolean")) return value;
+      } catch { /* Storage can be unavailable. Keep optional services off. */ }
+    }
+
+    function clearDeclaredStorage(entry: Integration) {
+      for (const key of entry.storageKeys) {
+        try { localStorage.removeItem(key); sessionStorage.removeItem(key); }
+        catch { /* Storage can be unavailable. */ }
+      }
+      for (const name of entry.cookieNames) {
+        document.cookie = name + "=; Path=/; Max-Age=0; SameSite=Lax";
+      }
+    }
+
+    function apply(preference: Choices, reloadOnRevocation: boolean) {
+      selected = preference;
+      let reload = false;
+      for (const entry of privacy.integrations) {
+        const elements = loaded.get(entry.id);
+        const allowed = !demo && selected[entry.category] && !(gpc && entry.saleOrSharing);
+        if (!allowed) {
+          clearDeclaredStorage(entry);
+          if (elements) {
+            elements.forEach((element) => element.remove());
+            loaded.delete(entry.id);
+            reload ||= entry.kind === "script";
+          }
+          continue;
+        }
+        if (elements) continue;
+
+        if (entry.kind === "script") {
+          const script = document.createElement("script");
+          script.src = entry.url;
+          script.async = true;
+          document.head.append(script);
+          loaded.set(entry.id, [script]);
+        } else {
+          const frames = Array.from(document.querySelectorAll<HTMLElement>("[data-consent-embed]"))
+            .filter((mount) => mount.dataset.consentEmbed === entry.id)
+            .map((mount) => {
+              const frame = document.createElement("iframe");
+              frame.src = entry.url;
+              frame.title = entry.name;
+              frame.loading = "lazy";
+              frame.referrerPolicy = "strict-origin-when-cross-origin";
+              mount.append(frame);
+              return frame;
+            });
+          loaded.set(entry.id, frames);
+        }
+      }
+      if (reload && reloadOnRevocation) window.location.reload();
+    }
+
+    function save(value: Choices) {
+      if (!demo) {
+        try { localStorage.setItem(storageKey, JSON.stringify({ revision: privacy.revision, choices: value })); }
+        catch { /* Choices still apply to this page. A reload restores the safe default. */ }
+      }
+      banner.hidden = true;
+      if (dialog.open) dialog.close();
+      apply(value, true);
+    }
+
+    function open(event: Event) {
+      event.preventDefault();
+      if (dialog.open) return;
+      for (const category of categories) {
+        const field = form.elements.namedItem(category);
+        if (field instanceof HTMLInputElement) field.checked = selected[category];
+      }
+      root.querySelector<HTMLElement>("[data-privacy-signal]")!.hidden = !gpc;
+      dialog.showModal();
+    }
+
+    const saved = demo ? undefined : readPreference();
+    apply(saved?.choices ?? choices(false), false);
+    banner.hidden = demo || Boolean(saved) || privacy.integrations.length === 0;
+    root.querySelector("[data-privacy-accept]")!.addEventListener("click", () => save(choices(true)));
+    root.querySelector("[data-privacy-reject]")!.addEventListener("click", () => save(choices(false)));
+    root.querySelector("[data-privacy-close]")!.addEventListener("click", () => dialog.close());
+    const scope = demo ? root.parentElement! : document;
+    scope.querySelectorAll("[data-privacy-open]").forEach((button) => {
+      if (demo || !button.closest("[data-privacy-demo]")) button.addEventListener("click", open);
+    });
+    if (demo) scope.querySelector("[data-privacy-show]")?.addEventListener("click", () => { banner.hidden = false; });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const submitted = new FormData(form);
+      save({ functional: submitted.has("functional"), analytics: submitted.has("analytics"), marketing: submitted.has("marketing") });
+    });
+    if (!demo) window.addEventListener("storage", (event) => {
+      if (event.key === storageKey || event.key === null) {
+        const otherTab = readPreference();
+        apply(otherTab?.choices ?? choices(false), true);
+        banner.hidden = Boolean(otherTab) || privacy.integrations.length === 0;
+      }
+    });
+  }
+</script>
