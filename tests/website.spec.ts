@@ -80,9 +80,9 @@ test("honors GPC for a marked integration", async ({ page }) => {
   await expect(page.locator('script[src="https://analytics.example/metrics.js"]')).toHaveCount(0);
 });
 
-test("both example layouts fit a narrow screen and pass representative axe checks", async ({ page }) => {
+test("all three profiles fit a narrow screen and pass representative axe checks", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 850 });
-  for (const url of ["http://127.0.0.1:4326/", "/", "/contact/", "/style-guide/", "http://127.0.0.1:4329/"]) {
+  for (const url of ["http://127.0.0.1:4326/", "/", "/contact/", "/style-guide/", "http://127.0.0.1:4330/", "http://127.0.0.1:4329/"]) {
     await page.goto(url);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
@@ -90,4 +90,23 @@ test("both example layouts fit a narrow screen and pass representative axe check
   }
   await expect(page.getByRole("heading", { name: "The places we make together." })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-brand", "editorial");
+});
+
+
+test("section content renders and supports keyboard interaction across the profiles", async ({ page, request }) => {
+  await page.goto("/services/");
+  const question = page.getByText("What should I send for a quote?", { exact: true });
+  await question.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Share the intended use", { exact: false })).toBeVisible();
+
+  await page.goto("http://127.0.0.1:4329/about/");
+  await page.getByRole("link", { name: "Read about the public stairs" }).click();
+  await expect(page.getByRole("heading", { name: "The public stairs" })).toBeVisible();
+
+  await page.goto("http://127.0.0.1:4330/");
+  await expect(page.getByRole("heading", { name: "Selected work" })).toBeVisible();
+  await page.getByRole("link", { name: "Start a conversation" }).click();
+  await expect(page.getByRole("heading", { name: "Project inquiries" })).toBeVisible();
+  expect((await request.get("http://127.0.0.1:4330/rss.xml")).status()).toBe(404);
 });

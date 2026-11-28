@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import ContactForm from "../components/ContactForm.astro";
 import PageList from "../components/PageList.astro";
+import PageSections from "../components/PageSections.astro";
 import { renderMarkdown } from "../lib/markup.ts";
 import { getContent, indexable } from "../lib/website.ts";
 import { site } from "../lib/site.ts";
@@ -22,7 +23,14 @@ export async function getStaticPaths() {
 }
 
 const { content, page, policy } = Astro.props as Props;
-const highlights = content.pages.filter((entry) => site.design.layout === "studio" ? entry.kind === "service" : entry.kind === "article").slice(0, 3);
+const profileHighlights = {
+  studio: { kind: "service", title: "Services" },
+  portfolio: { kind: "work", title: "Selected work" },
+  editorial: { kind: "article", title: "Recent articles" },
+} as const;
+const highlight = profileHighlights[site.design.layout];
+const highlights = content.pages.filter((entry) => entry.kind === highlight.kind)
+  .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")).slice(0, 3);
 const collection = page?.collection ? content.pages.filter((entry) => entry.kind === page.collection)
   .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")) : [];
 ---
@@ -62,7 +70,7 @@ const collection = page?.collection ? content.pages.filter((entry) => entry.kind
         </div>
       </section>
       {page.body && <div class="wrap section"><div class="measure flow" set:html={renderMarkdown(page.body)} /></div>}
-      {highlights.length > 0 && <section class="wrap section"><h2>{site.design.layout === "studio" ? "Services" : "Recent articles"}</h2><PageList pages={highlights} /></section>}
+      {highlights.length > 0 && <section class="wrap section" aria-labelledby="homepage-highlights"><h2 id="homepage-highlights">{highlight.title}</h2><PageList pages={highlights} /></section>}
     </> : <>
       <header class="wrap intro">
         <h1>{page.heading ?? page.title}</h1>
@@ -81,5 +89,6 @@ const collection = page?.collection ? content.pages.filter((entry) => entry.kind
         {page.cta && <div><a class="button" href={page.cta.path}>{page.cta.label}</a></div>}
       </div>
     </>}
+    <PageSections sections={page.sections} />
   </Base>
 )}

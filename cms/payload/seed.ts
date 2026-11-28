@@ -10,10 +10,14 @@ const context = { starterSeed: true };
 let created = 0;
 
 try {
-  for (const { id, updatedAt, ...page } of content.pages) {
+  for (const { id, updatedAt, sections, ...page } of content.pages) {
     const match = await payload.count({ collection: "website-pages", where: { portableId: { equals: id } }, overrideAccess: true });
     if (match.totalDocs) continue;
-    await payload.create({ collection: "website-pages", data: { ...page, portableId: id, contentUpdatedAt: updatedAt, _status: "published" }, context, overrideAccess: true });
+    const blocks = sections.map(({ id, kind, ...section }) => ({ ...section, sectionId: id, blockType: kind }));
+    await payload.create({
+      collection: "website-pages", context, overrideAccess: true,
+      data: { ...page, sections: blocks, portableId: id, contentUpdatedAt: updatedAt, _status: "published" },
+    });
     created += 1;
   }
   for (const { id, ...policy } of content.policies) {

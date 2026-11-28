@@ -1,0 +1,113 @@
+{
+  "settings": {
+    "name": "Rook Studio",
+    "description": "A sample creative portfolio for identity systems, digital work, and project inquiries.",
+    "sample": true,
+    "nav": [
+      {
+        "label": "Work",
+        "path": "/work/"
+      },
+      {
+        "label": "About",
+        "path": "/about/"
+      },
+      {
+        "label": "Contact",
+        "path": "/contact/"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "id": "home",
+      "path": "/",
+      "kind": "home",
+      "title": "Identity and digital design",
+      "heading": "Design that holds together.",
+      "summary": "Identity and digital design for brands that need a system they can build on.",
+      "cta": {
+        "label": "Browse the work",
+        "path": "/work/"
+      },
+      "sections": [
+        {
+          "id": "project-inquiry",
+          "kind": "cta",
+          "heading": "Have a project in mind?",
+          "body": "Share what you’re building, the decisions you’ve already made, and where you need help.",
+          "action": {
+            "label": "Start a conversation",
+            "path": "/contact/"
+          }
+        }
+      ],
+      "sample": true
+    },
+    {
+      "id": "work",
+      "path": "/work/",
+      "kind": "listing",
+      "title": "Selected work",
+      "summary": "Sample projects in visual identity and web design.",
+      "collection": "work",
+      "sample": true
+    },
+    {
+      "id": "relay",
+      "path": "/work/relay/",
+      "kind": "work",
+      "title": "Relay",
+      "summary": "A visual identity for a fictional independent cycling workshop.",
+      "body": "## The brief\n\nCreate a visual system with enough variety for shop signage, repair tags, and community ride announcements.\n\n## The approach\n\nUse a shared grid, legible typography, and a small set of colors so different people can produce consistent material.",
+      "sample": true
+    },
+    {
+      "id": "shelf",
+      "path": "/work/shelf/",
+      "kind": "work",
+      "title": "Shelf",
+      "summary": "A sample web catalog for a small independent publisher.",
+      "body": "## The brief\n\nGive readers a clear way to find a title, learn who made it, and see which editions are available.\n\n## The approach\n\nGroup the catalog around editorial collections and give each title a page with a consistent reading order.",
+      "sample": true
+    },
+    {
+      "id": "about",
+      "path": "/about/",
+      "kind": "page",
+      "title": "About the studio",
+      "summary": "Identity, websites, and the systems that connect them.",
+      "body": "Rook is a fictional studio created to demonstrate an inquiry-led portfolio. Use this page to explain your approach, the work you take on, and what clients can expect.",
+      "sample": true
+    },
+    {
+      "id": "contact",
+      "path": "/contact/",
+      "kind": "contact",
+      "title": "Project inquiries",
+      "summary": "Describe your project, what you need to accomplish, and your timeline.",
+      "sample": true
+    }
+  ],
+  "policies": [
+    {
+      "id": "privacy",
+      "title": "Privacy policy",
+      "status": "draft",
+      "body": "## Information and purpose\n\nDescribe what this site and its service providers collect, the reason for each use, and where information is sent.\n\n## Retention and choices\n\nSpecify retention periods, applicable rights, how to make a request, and the contact responsible for privacy."
+    },
+    {
+      "id": "terms",
+      "title": "Terms of use",
+      "status": "draft",
+      "body": "## Site operator and scope\n\nIdentify who operates the site and the services or information these terms cover.\n\n## Use of the site\n\nDocument applicable use terms, content rights, contact details, and any conditions specific to the site’s features."
+    },
+    {
+      "id": "cookies",
+      "title": "Cookie notice",
+      "status": "draft",
+      "body": "## Cookies and similar storage\n\nDescribe the site’s storage, why it is used, the providers involved, and when each item expires. Include how visitors can change their preferences."
+    }
+  ],
+  "redirects": []
+}

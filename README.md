@@ -6,8 +6,9 @@ Give your coding agent a ready-to-run Astro and TypeScript site with a live styl
 
 ## ✨ What you get
 
+- **Start with the right layout.** Pick a service site, a portfolio with case studies, or an editorial site with an article archive. Each comes with sample pages and a distinct theme.
 - **Keep the whole site on brand.** Shared tokens control color, typography, spacing, and motion. The live style guide uses the site’s actual components, and CI catches unapproved style values.
-- **Choose how you manage content.** Start with Markdown and JSON, connect Sanity, or host your own Payload CMS. The same page templates work with all three.
+- **Choose how you manage content.** Start with Markdown and JSON, connect Sanity, or host your own Payload CMS. Edit cards, FAQs, and calls to action in any of the three.
 - **Cover the launch essentials.** Get SEO metadata, sitemaps, redirects, optional `llms.txt`, privacy and terms templates, cookie preferences, and an optional live contact form.
 - **Catch problems before publishing.** Check links, content, accessibility, and performance budgets. See what still needs review in the launch report.
 
@@ -26,7 +27,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open `http://127.0.0.1:4321/` for the site or `/style-guide/` for the design system. Install Chromium with `pnpm exec playwright install chromium`, then run `pnpm verify`. For a launch report, run `pnpm launch:check`.
+Open `http://127.0.0.1:4321/` for the site or `/style-guide/` for the design system. To start a new portfolio, run `pnpm site:init --profile portfolio --name "Your Studio"` before starting the preview. The other profiles are `studio` and `editorial`. Install Chromium with `pnpm exec playwright install chromium`, then run `pnpm verify`. For a launch report, run `pnpm launch:check`.
 
 ## 📚 Guides
 

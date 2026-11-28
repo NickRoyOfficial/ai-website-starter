@@ -38,6 +38,37 @@ const image = (name: string): Field => ({
   ],
 });
 const body: Field = { name: "body", label: "Body (Markdown)", type: "textarea" };
+const sectionHeading = () => [requiredText("sectionId"), requiredText("heading")];
+const optionalLink = (name: string): Field => ({
+  name, type: "group", fields: [{ name: "label", type: "text" }, { name: "path", type: "text" }],
+});
+const sections: Field = {
+  name: "sections", type: "blocks",
+  blocks: [
+    {
+      slug: "cards", labels: { singular: "Cards", plural: "Cards" },
+      fields: [
+        ...sectionHeading(),
+        { name: "items", type: "array", minRows: 1, required: true, fields: [
+          requiredText("title"), requiredText("summary"), optionalLink("link"),
+        ] },
+      ],
+    },
+    {
+      slug: "faq", labels: { singular: "FAQ", plural: "FAQs" },
+      fields: [
+        ...sectionHeading(),
+        { name: "items", type: "array", minRows: 1, required: true, fields: [
+          requiredText("question"), { name: "answer", label: "Answer (Markdown)", type: "textarea", required: true },
+        ] },
+      ],
+    },
+    {
+      slug: "cta", labels: { singular: "Call to action", plural: "Calls to action" },
+      fields: [...sectionHeading(), body, { name: "action", type: "group", fields: links() }],
+    },
+  ],
+};
 
 async function triggerBuild() {
   const configured = process.env.PAYLOAD_DEPLOY_HOOK_URL;
@@ -97,8 +128,8 @@ const pages: CollectionConfig = {
     pathField("path", true),
     { name: "kind", type: "select", options: ["home", "page", "contact", "listing", "service", "work", "article"], required: true },
     { name: "collection", type: "select", options: ["service", "work", "article"] },
-    body, image("image"),
-    { name: "cta", type: "group", fields: [{ name: "label", type: "text" }, { name: "path", type: "text" }] },
+    body, image("image"), sections,
+    optionalLink("cta"),
     { name: "publishedAt", type: "text", admin: { description: "YYYY-MM-DD" } },
     { name: "contentUpdatedAt", label: "Content updated date", type: "text", admin: { description: "YYYY-MM-DD" } },
     { name: "author", type: "text" },

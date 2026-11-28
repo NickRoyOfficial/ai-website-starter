@@ -1,4 +1,4 @@
-import type { Content } from "./content-schema.ts";
+import { sectionLinks, type Content } from "./content-schema.ts";
 import type { ResolvedConfig } from "./config.ts";
 
 export function productionIssues(config: ResolvedConfig, content: Content) {
@@ -11,7 +11,12 @@ export function productionIssues(config: ResolvedConfig, content: Content) {
   if (content.settings.sample) issues.push({ location: "settings.sample", message: "Replace sample business details and review all copy before clearing the sample flag." });
   const placeholder = /\{\{[^}]+\}\}|lorem ipsum|(?:^|\s)TODO:/i;
   for (const page of content.pages) {
-    if (page.sample || [page.title, page.heading, page.summary, page.body].some((part) => part && placeholder.test(part))) {
+    const sectionCopy = page.sections.flatMap((section) => {
+      if (section.kind === "cta") return [section.heading, section.body, section.action.label];
+      if (section.kind === "cards") return [section.heading, ...section.items.flatMap((card) => [card.title, card.summary, card.link?.label])];
+      return [section.heading, ...section.items.flatMap((item) => [item.question, item.answer])];
+    });
+    if (page.sample || [page.title, page.heading, page.summary, page.body, page.cta?.label, ...sectionCopy].some((part) => part && placeholder.test(part))) {
       issues.push({ location: page.path, message: "Replace sample content or unresolved placeholders." });
     }
   }
@@ -25,7 +30,8 @@ export function productionIssues(config: ResolvedConfig, content: Content) {
     if (image?.src.startsWith("http:")) issues.push({ location: image.src, message: "Use a local site asset or a public HTTPS media URL in production." });
   }
   const draftPaths = new Set(content.policies.filter((policy) => policy.status === "draft").map((policy) => "/" + policy.id + "/"));
-  for (const link of [...content.settings.nav, ...content.pages.flatMap(({ cta }) => cta ? [cta] : []), ...content.redirects.map(({ to }) => ({ path: to }))]) {
+  const pageLinks = content.pages.flatMap((page) => [...(page.cta ? [page.cta] : []), ...page.sections.flatMap(sectionLinks)]);
+  for (const link of [...content.settings.nav, ...pageLinks, ...content.redirects.map(({ to }) => ({ path: to }))]) {
     if (draftPaths.has(link.path)) issues.push({ location: link.path, message: "A public link points to a draft policy." });
   }
   if (config.contact.mode === "preview") issues.push({ location: "site.config.ts > contact.mode", message: "Select Worker delivery or turn off the form." });

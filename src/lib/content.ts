@@ -29,7 +29,7 @@ const sanityImage = (name: string) => name + '{"src":coalesce(upload.asset->url,
 
 const sanityProjection = [
   '"settings": *[_type == "siteSettings" && _id == "site-settings"][0]{name,description,nav[]{label,path},contactEmail,' + sanityImage("logo") + ',' + sanityImage("shareImage") + ',businessType,sample}',
-  '"pages": *[_type == "websitePage"] | order(path asc){"id": portableId,path,kind,title,summary,body,heading,' + sanityImage("image") + ',cta{label,path},collection,publishedAt,updatedAt,author,index,sample}',
+  '"pages": *[_type == "websitePage"] | order(path asc){"id": portableId,path,kind,title,summary,body,heading,' + sanityImage("image") + ',cta{label,path},sections[]{"id":_key,"kind":_type,heading,body,items[]{title,summary,link{label,path},question,answer},action{label,path}},collection,publishedAt,updatedAt,author,index,sample}',
   '"policies": *[_type == "sitePolicy"] | order(policyId asc){"id": policyId,title,body,status,effectiveDate,reviewedBy}',
   '"redirects": *[_type == "siteRedirect"] | order(from asc){from,to,status}',
 ].join(",");
@@ -64,10 +64,11 @@ async function payloadContent(env: Env, drafts: boolean, request: Fetcher) {
     throw new Error("Use an HTTPS Payload origin, or a loopback HTTP origin for local development.");
   }
   const auth = env.PAYLOAD_API_KEY ? "users API-Key " + env.PAYLOAD_API_KEY : undefined;
-  const fetchEndpoint = (path: string, page?: number) => {
+  const fetchEndpoint = (path: string, page?: number, publishedOnly = false) => {
     const url = new URL(path, base);
     url.searchParams.set("depth", "1");
     if (drafts) url.searchParams.set("draft", "true");
+    if (publishedOnly) url.searchParams.set("where[_status][equals]", "published");
     if (page) {
       url.searchParams.set("limit", "100");
       url.searchParams.set("page", String(page));
@@ -75,13 +76,17 @@ async function payloadContent(env: Env, drafts: boolean, request: Fetcher) {
     }
     return requestJson(url, auth, request);
   };
-  async function list(path: string) {
+  async function list(path: string, hasDrafts = false) {
+    const publishedOnly = hasDrafts && !drafts;
     const documents: Record<string, unknown>[] = [];
     let page = 1;
     for (;;) {
-      const result = await fetchEndpoint(path, page);
+      const result = await fetchEndpoint(path, page, publishedOnly);
       if (!Array.isArray(result.docs) || typeof result.hasNextPage !== "boolean" || result.page !== page) {
         throw new Error("Unexpected Payload collection response from " + path);
+      }
+      if (publishedOnly && result.docs.some((doc: Record<string, unknown>) => doc._status !== "published")) {
+        throw new Error("Payload returned a non-published record from " + path);
       }
       documents.push(...result.docs);
       if (!result.hasNextPage) return documents;
@@ -90,8 +95,8 @@ async function payloadContent(env: Env, drafts: boolean, request: Fetcher) {
   }
   const [settings, pages, policies, redirects] = await Promise.all([
     fetchEndpoint("/api/globals/site-settings"),
-    list("/api/website-pages"),
-    list("/api/site-policies"),
+    list("/api/website-pages", true),
+    list("/api/site-policies", true),
     list("/api/site-redirects"),
   ]);
   function normalizeImage(value: Record<string, unknown> | null | undefined) {
@@ -103,11 +108,26 @@ async function payloadContent(env: Env, drafts: boolean, request: Fetcher) {
     }
     return src ? { src, alt, width, height } : undefined;
   }
+  function normalizeLink(value: unknown) {
+    if (!value || typeof value !== "object") return undefined;
+    return ("label" in value && value.label) || ("path" in value && value.path) ? value : undefined;
+  }
+
+  function normalizeSections(value: unknown) {
+    if (!Array.isArray(value)) return value;
+    return value.map(({ blockType, sectionId, items, ...section }) => ({
+      ...section, id: sectionId, kind: blockType,
+      items: blockType === "cards" && Array.isArray(items)
+        ? items.map((item) => ({ ...item, link: normalizeLink(item.link) }))
+        : items,
+    }));
+  }
+
   return removeUnsetFields({
     settings: { ...settings, logo: normalizeImage(settings.logo), shareImage: normalizeImage(settings.shareImage) },
-    pages: pages.map(({ portableId, contentUpdatedAt, cta, image, ...page }) => ({
+    pages: pages.map(({ portableId, contentUpdatedAt, cta, image, sections, ...page }) => ({
       ...page, id: portableId, updatedAt: contentUpdatedAt, image: normalizeImage(image as Record<string, unknown>),
-      cta: cta && typeof cta === "object" && ("label" in cta && cta.label || "path" in cta && cta.path) ? cta : undefined,
+      cta: normalizeLink(cta), sections: normalizeSections(sections),
     })),
     policies: policies.map(({ policyId, ...policy }) => ({ ...policy, id: policyId })),
     redirects: redirects.map((redirect) => ({ ...redirect, status: Number(redirect.status) })),
