@@ -1,60 +1,38 @@
 # AI website starter
 
-A working Astro and TypeScript website that you can give to a coding agent with a short brief. It includes shared design tokens, portable content, site discovery files, privacy controls, and a launch report.
+**Get from a brief to a working website preview faster.**
 
-## Start with an AI
+Give your coding agent a ready-to-run Astro and TypeScript site with a live style guide, flexible CMS options, and launch checks built in. A local preview runs without API keys.
 
-Open a new project from this repository and give the agent access to the checkout. Use a prompt like this.
+## ✨ What you get
 
-> Follow AGENTS.md. Build a website for a timber-frame studio in Maine. The primary action is requesting a quote. Use my attached logo and references. Get it to a working preview, run the repo checks, and report the remaining launch details.
+- **Keep the whole site on brand.** Shared tokens control color, typography, spacing, and motion. The live style guide uses the site’s actual components, and CI catches unapproved style values.
+- **Choose how you manage content.** Start with Markdown and JSON, connect Sanity, or host your own Payload CMS. The same page templates work with all three.
+- **Cover the launch essentials.** Get SEO metadata, sitemaps, redirects, optional `llms.txt`, privacy and terms templates, cookie preferences, and an optional live contact form.
+- **Catch problems before publishing.** Check links, content, accessibility, and performance budgets. See what still needs review in the launch report.
 
-The agent can work locally with sample content while you gather approved copy, domain details, and integration credentials.
+## 🚀 Build with your AI
 
-## Run it yourself
+Give Codex or Claude Code this repo, your brief, and any brand assets.
 
-Use the Node version in `.node-version` and the pnpm version in `package.json`.
+> Follow `AGENTS.md`. Build a site for [business] with [main goal] as the primary action. Use the supplied brand assets. Open a working preview, run the checks, and report any launch blockers.
+
+## 💻 Run locally
+
+Use the pinned Node and pnpm versions in `.node-version` and `package.json`.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm run doctor
 pnpm dev
 ```
 
-Open `http://127.0.0.1:4321/` for the sample site and `/style-guide/` for the live components. To run the browser suite, install Chromium with `pnpm exec playwright install chromium` before `pnpm verify`. Linux CI also installs the browser system dependencies.
+Open `http://127.0.0.1:4321/` for the site or `/style-guide/` for the design system. Install Chromium with `pnpm exec playwright install chromium`, then run `pnpm verify`. For a launch report, run `pnpm launch:check`.
 
-| Edit | Where |
-|---|---|
-| Brief and decisions | `project/brief.md` |
-| Domain, content provider, features, integrations | `site.config.ts` |
-| Colors, typography, layout, motion, light and dark modes | `theme/tokens.json` |
-| Local pages, navigation, media references, policies and redirects | `content/site.json` |
-| Site layouts and components | `src/layouts/` and `src/components/` |
-| Owner reviews and policy scope | `project/launch.json` |
+## 📚 Guides
 
-## Included
-
-- Typed home, page, service, project, listing, article, and contact templates. The opt-in modules cover local search, RSS, AI-readable `llms.txt`, and consent-managed scripts and embeds.
-- A live style guide with tokens, component states, color modes, and the actual consent interface. CI rejects local overrides and raw values for governed styles.
-- Local content with Markdown fields, a Sanity Studio and adapter, and a separate self-hosted Payload admin with SQLite. All three sources use the same frontend content contract.
-- HTML and XML sitemaps, robots directives, canonical and social metadata, article structured data, favicons, redirects, and a branded 404.
-- Editable privacy, terms, and cookie templates. Optional integrations start disabled and honor the preferences available to the browser.
-- Preview-only form behavior by default. The optional Cloudflare Worker uses Turnstile, rate limiting, and Resend for live contact delivery.
-
-## Support and verification
-
-| Area | Starter path |
-|---|---|
-| Coding agents | Shared `AGENTS.md` entry point for Codex and a `CLAUDE.md` import for Claude Code. |
-| Local content | Credential-free preview, portable JSON export, and static build. |
-| Sanity | Separate Studio, hosted content adapter, local draft preview, and optional Workers Builds hook. |
-| Payload | Separate Next.js admin, SQLite migrations, published API, local draft preview, and optional Workers Builds hook. |
-| Hosting | Static output in `dist/`. Cloudflare Workers is the configured deployment target for redirects, headers, and live contact. |
-
-`pnpm verify` checks tokens, types, content adapters, the static build, links, budgets, and representative browser flows. Browser tests cover your homepage and two independent branded fixtures. `pnpm launch:check --json` reports what blocks production and which reviews need an owner. Run `pnpm launch:check --live` after deployment.
-
-- [Start a site](docs/workflows/start.md)
+- [Start and customize a site](docs/workflows/start.md)
 - [Connect or migrate a CMS](docs/workflows/cms.md)
-- [Launch, recover, and verify a release](docs/workflows/launch.md)
+- [Launch and verify a release](docs/workflows/launch.md)
 - [Upgrade an existing site](docs/workflows/upgrade.md)
 
-The code uses the [MIT license](LICENSE). The included example names, text, and icon are synthetic. See [asset notes](docs/assets.md).
+[MIT license](LICENSE) · [Demo asset notes](docs/assets.md)
