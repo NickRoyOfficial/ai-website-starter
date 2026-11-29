@@ -63,32 +63,7 @@
       "kind": "page",
       "title": "About Field Notes",
       "summary": "A publication for people who pay attention to how places work.",
-      "sample": true,
-      "sections": [
-        {
-          "id": "article-topics",
-          "kind": "cards",
-          "heading": "What we cover",
-          "items": [
-            {
-              "title": "Public routes",
-              "summary": "Paths, stairs, and the passages people use every day.",
-              "link": {
-                "label": "Read about the public stairs",
-                "path": "/articles/public-stairs/"
-              }
-            },
-            {
-              "title": "Shared rooms",
-              "summary": "Libraries, halls, and the services that make a place usable.",
-              "link": {
-                "label": "Read about a library in winter",
-                "path": "/articles/winter-library/"
-              }
-            }
-          ]
-        }
-      ]
+      "sample": true
     }
   ],
   "policies": [

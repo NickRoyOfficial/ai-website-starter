@@ -1,5 +1,5 @@
 ---
-import { site } from "../lib/site.ts";
+import { site } from "../../lib/site.ts";
 
 const preview = site.mode === "preview" || import.meta.env.DEV || site.contact.mode !== "worker";
 const siteKey = site.contact.mode === "worker" ? site.contact.siteKey : undefined;

@@ -1,6 +1,6 @@
 # Content providers
 
-Public pages render a validated snapshot of published content. The snapshot is exported as portable JSON with stable IDs, URLs, Markdown copy, cards, FAQ entries, calls to action, policy records, and image URLs. Use `pnpm content:export path/to/export.json` to write a new file. Back up native media and version history separately before migration.
+Public pages render a validated snapshot of published content. The snapshot is exported as portable JSON with stable IDs, URLs, Markdown copy, policy records, and image URLs. Use `pnpm content:export path/to/export.json` to write a new file. Back up native media and version history separately before migration.
 
 ## Local Git content
 

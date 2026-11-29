@@ -25,7 +25,8 @@ test("site setup previews changes, runs once, and preserves edits", async () => 
   const directory = await mkdtemp(join(tmpdir(), "ai-starter-setup-"));
   const run = (...flags: string[]) => spawnSync(process.execPath, [cli, ...flags], { cwd: directory, encoding: "utf8" });
   const base = await profileFiles("studio");
-  const common = ["--profile", "portfolio", "--name", "Example Studio", "--goal", "Collect qualified inquiries"];
+  const common = ["--profile", "portfolio", "--name", "Example Studio", "--goal", "Collect qualified inquiries",
+    "--component-reference", "../design-kit/COMPONENTS.md"];
   try {
     await mkdir(join(directory, "content", "fixtures"), { recursive: true });
     await mkdir(join(directory, "project"));
@@ -42,7 +43,9 @@ test("site setup previews changes, runs once, and preserves edits", async () => 
     const apply = run(...common);
     assert.equal(apply.status, 0, apply.stderr);
     assert.match(await readFile(join(directory, "site.config.ts"), "utf8"), /"layout": "portfolio"/);
-    assert.match(await readFile(join(directory, "project", "brief.md"), "utf8"), /Collect qualified inquiries/);
+    const briefContents = await readFile(join(directory, "project", "brief.md"), "utf8");
+    assert.match(briefContents, /Collect qualified inquiries/);
+    assert.match(briefContents, /Component reference \| \.\.\/design-kit\/COMPONENTS\.md/);
     const contentFile = join(directory, "content", "site.json");
     const content = await readFile(contentFile, "utf8");
     assert.equal(JSON.parse(content).settings.name, "Example Studio");

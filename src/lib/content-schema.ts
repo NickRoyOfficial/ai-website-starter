@@ -18,28 +18,6 @@ const asset = z.string().refine((value) => {
 
 const image = z.object({ src: asset, alt: text, width: z.number().int().positive(), height: z.number().int().positive() });
 const navLink = z.object({ label: text, path: pathSchema });
-const sectionBase = z.object({ id, heading: text });
-export const sectionsSchema = z.array(z.discriminatedUnion("kind", [
-  sectionBase.extend({
-    kind: z.literal("cards"),
-    items: z.array(z.object({ title: text, summary: text, link: navLink.optional() })).min(1),
-  }),
-  sectionBase.extend({
-    kind: z.literal("faq"),
-    items: z.array(z.object({ question: text, answer: text })).min(1),
-  }),
-  sectionBase.extend({ kind: z.literal("cta"), body: z.string().default(""), action: navLink }),
-])).superRefine((sections, ctx) => {
-  const used = new Set<string>();
-  for (const [index, section] of sections.entries()) {
-    if (used.has(section.id)) {
-      ctx.addIssue({ code: "custom", path: [index, "id"], message: "Duplicate section ID " + section.id });
-    }
-    used.add(section.id);
-  }
-});
-export type PageSection = z.output<typeof sectionsSchema>[number];
-
 const policy = z.object({
   id: z.enum(["privacy", "terms", "cookies"]),
   title: text,
@@ -59,7 +37,6 @@ export const pageSchema = z.object({
   heading: text.optional(),
   image: image.optional(),
   cta: navLink.optional(),
-  sections: sectionsSchema.default([]),
   collection: z.enum(["service", "work", "article"]).optional(),
   publishedAt: date.optional(),
   updatedAt: date.optional(),
@@ -77,12 +54,6 @@ export const pageSchema = z.object({
     ctx.addIssue({ code: "custom", path: ["publishedAt"], message: "An article needs a publication date." });
   }
 });
-
-export function sectionLinks(section: PageSection) {
-  if (section.kind === "cta") return [section.action];
-  if (section.kind === "cards") return section.items.flatMap(({ link }) => link ? [link] : []);
-  return [];
-}
 
 export const contentSchema = z.object({
   settings: z.object({
@@ -125,11 +96,6 @@ export const contentSchema = z.object({
   }
   for (const [index, page] of pages.entries()) {
     if (page.cta && !routes.has(page.cta.path)) issue(["pages", index, "cta"], "Unknown destination " + page.cta.path);
-    for (const [sectionIndex, section] of page.sections.entries()) {
-      for (const link of sectionLinks(section)) {
-        if (!routes.has(link.path)) issue(["pages", index, "sections", sectionIndex], "Unknown destination " + link.path);
-      }
-    }
   }
   const sources = new Set<string>();
   for (const [index, redirect] of redirects.entries()) {

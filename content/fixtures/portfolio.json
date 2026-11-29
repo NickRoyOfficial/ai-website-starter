@@ -30,18 +30,6 @@
         "label": "Browse the work",
         "path": "/work/"
       },
-      "sections": [
-        {
-          "id": "project-inquiry",
-          "kind": "cta",
-          "heading": "Have a project in mind?",
-          "body": "Share what you’re building, the decisions you’ve already made, and where you need help.",
-          "action": {
-            "label": "Start a conversation",
-            "path": "/contact/"
-          }
-        }
-      ],
       "sample": true
     },
     {

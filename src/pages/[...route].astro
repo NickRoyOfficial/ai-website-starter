@@ -1,8 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import ContactForm from "../components/ContactForm.astro";
-import PageList from "../components/PageList.astro";
-import PageSections from "../components/PageSections.astro";
+import ContactForm from "../features/contact/ContactForm.astro";
 import { renderMarkdown } from "../lib/markup.ts";
 import { getContent, indexable } from "../lib/website.ts";
 import { site } from "../lib/site.ts";
@@ -31,8 +29,10 @@ const profileHighlights = {
 const highlight = profileHighlights[site.design.layout];
 const highlights = content.pages.filter((entry) => entry.kind === highlight.kind)
   .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")).slice(0, 3);
-const collection = page?.collection ? content.pages.filter((entry) => entry.kind === page.collection)
+const collection = page?.kind === "listing" ? content.pages.filter((entry) => entry.kind === page.collection)
   .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")) : [];
+const entries = page?.kind === "home" ? highlights : collection;
+const showContact = page?.kind === "contact" && (site.contact.mode !== "off" || Boolean(content.settings.contactEmail));
 ---
 {policy ? (
   <Base content={content} title={policy.title} path={"/" + policy.id + "/"} listed={policy.status === "reviewed"}>
@@ -70,7 +70,6 @@ const collection = page?.collection ? content.pages.filter((entry) => entry.kind
         </div>
       </section>
       {page.body && <div class="wrap section"><div class="measure flow" set:html={renderMarkdown(page.body)} /></div>}
-      {highlights.length > 0 && <section class="wrap section" aria-labelledby="homepage-highlights"><h2 id="homepage-highlights">{highlight.title}</h2><PageList pages={highlights} /></section>}
     </> : <>
       <header class="wrap intro">
         <h1>{page.heading ?? page.title}</h1>
@@ -78,17 +77,33 @@ const collection = page?.collection ? content.pages.filter((entry) => entry.kind
         {page.publishedAt && <p><time datetime={page.publishedAt}>{page.publishedAt}</time>{page.author && " · " + page.author}</p>}
         {page.image && <img src={page.image.src} alt={page.image.alt} width={page.image.width} height={page.image.height} fetchpriority="high" />}
       </header>
-      <div class="wrap stack">
-        {page.body && <div class="measure flow" set:html={renderMarkdown(page.body)} />}
-        {page.kind === "listing" && (collection.length > 0
-          ? <section aria-label={page.title}><h2 class="sr-only">Entries</h2><PageList pages={collection} /></section>
-          : <p>No entries have been published yet.</p>)}
-        {page.kind === "contact" && <div class="measure">
-          {site.contact.mode === "off" ? (content.settings.contactEmail && <a class="button" href={"mailto:" + content.settings.contactEmail}>Send an email</a>) : <ContactForm />}
-        </div>}
-        {page.cta && <div><a class="button" href={page.cta.path}>{page.cta.label}</a></div>}
-      </div>
+      {page.body && <div class="wrap"><div class="measure flow" set:html={renderMarkdown(page.body)} /></div>}
     </>}
-    <PageSections sections={page.sections} />
+    {entries.length > 0 && <section
+      class:list={["wrap", page.kind === "home" ? "section" : page.body && "page-cta"]}
+      aria-labelledby="page-entries"
+    >
+      <h2 id="page-entries" class:list={[page.kind === "listing" && "sr-only"]}>{page.kind === "home" ? highlight.title : "Entries"}</h2>
+      <div class="grid">
+        {entries.map((entry) => (
+          <article class="card">
+            {entry.image && <img src={entry.image.src} alt={entry.image.alt} width={entry.image.width} height={entry.image.height} loading="lazy" decoding="async" />}
+            <h3><a href={entry.path}>{entry.title}</a></h3>
+            <p>{entry.summary}</p>
+          </article>
+        ))}
+      </div>
+    </section>}
+    {(showContact || (page.cta && page.kind !== "home") || (page.kind === "listing" && !entries.length)) && (
+      <div class:list={["wrap stack", (page.body || entries.length > 0) && "page-cta"]}>
+        {page.kind === "listing" && !entries.length && <p>No entries have been published yet.</p>}
+        {showContact && <div class="measure">
+          {site.contact.mode === "off"
+            ? <a class="button" href={"mailto:" + content.settings.contactEmail}>Send an email</a>
+            : <ContactForm />}
+        </div>}
+        {page.cta && page.kind !== "home" && <div><a class="button" href={page.cta.path}>{page.cta.label}</a></div>}
+      </div>
+    )}
   </Base>
 )}

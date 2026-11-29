@@ -3,7 +3,7 @@
 ## 0.2.0
 
 - Added a safe initializer and service, portfolio, and editorial profiles.
-- Added reusable cards, FAQs, and calls to action across local content, Sanity, and Payload.
+- Let projects record their own component repository or Markdown guide during setup.
 - Marked sample pages individually, kept draft Payload records out of published builds, and improved broken-link reporting.
 
 ## 0.1.0

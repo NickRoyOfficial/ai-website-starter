@@ -1,6 +1,6 @@
 ---
-import type { ResolvedConfig } from "../lib/config.ts";
-import { jsonForHtml } from "../lib/markup.ts";
+import type { ResolvedConfig } from "../../lib/config.ts";
+import { jsonForHtml } from "../../lib/markup.ts";
 
 interface Props {
   privacy: ResolvedConfig["privacy"];
@@ -36,7 +36,7 @@ const labels = { functional: "Optional functionality", analytics: "Analytics", m
   </dialog>
 </div>
 <script>
-  import type { Integration, ResolvedConfig } from "../lib/config.ts";
+  import type { Integration, ResolvedConfig } from "../../lib/config.ts";
   type Category = Integration["category"];
   type Choices = Record<Category, boolean>;
   type Preference = { revision: number; choices: Choices };

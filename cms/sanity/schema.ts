@@ -8,43 +8,6 @@ const link = () => [
 const kinds = ["home", "page", "contact", "listing", "service", "work", "article"];
 const markdown = defineField({ name: "body", title: "Body (Markdown)", type: "text", rows: 13 });
 const image = (name: string) => defineField({ name, type: "siteImage" });
-const sectionHeading = defineField({ name: "heading", type: "string", validation: (rule) => rule.required() });
-const sections = defineField({
-  name: "sections", title: "Page sections", type: "array",
-  of: [
-    defineArrayMember({
-      name: "cards", title: "Cards", type: "object",
-      fields: [
-        sectionHeading,
-        defineField({
-          name: "items", type: "array", validation: (rule) => rule.required().min(1),
-          of: [defineArrayMember({ type: "object", fields: [
-            defineField({ name: "title", type: "string", validation: (rule) => rule.required() }),
-            defineField({ name: "summary", type: "text", validation: (rule) => rule.required() }),
-            defineField({ name: "link", type: "object", fields: link() }),
-          ] })],
-        }),
-      ],
-    }),
-    defineArrayMember({
-      name: "faq", title: "FAQ", type: "object",
-      fields: [
-        sectionHeading,
-        defineField({
-          name: "items", type: "array", validation: (rule) => rule.required().min(1),
-          of: [defineArrayMember({ type: "object", fields: [
-            defineField({ name: "question", type: "string", validation: (rule) => rule.required() }),
-            defineField({ name: "answer", title: "Answer (Markdown)", type: "text", validation: (rule) => rule.required() }),
-          ] })],
-        }),
-      ],
-    }),
-    defineArrayMember({
-      name: "cta", title: "Call to action", type: "object",
-      fields: [sectionHeading, markdown, defineField({ name: "action", type: "object", fields: link(), validation: (rule) => rule.required() })],
-    }),
-  ],
-});
 
 export const schemaTypes = [
   defineType({
@@ -79,7 +42,7 @@ export const schemaTypes = [
       defineField({ name: "path", type: "string", validation: (rule) => rule.required().regex(path) }),
       defineField({ name: "kind", type: "string", options: { list: kinds }, validation: (rule) => rule.required() }),
       defineField({ name: "collection", type: "string", options: { list: ["service", "work", "article"] } }),
-      markdown, image("image"), sections,
+      markdown, image("image"),
       defineField({ name: "cta", title: "Call to action", type: "object", fields: link() }),
       defineField({ name: "publishedAt", type: "date" }),
       defineField({ name: "updatedAt", type: "date" }),

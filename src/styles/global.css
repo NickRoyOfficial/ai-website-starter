@@ -175,9 +175,3 @@ ul, ol { padding-inline-start: var(--space-5); }
 .hero-portfolio .wrap { border-block-end: var(--border-thin) solid var(--color-border); padding-block-end: var(--space-7); }
 .hero-portfolio h1 { max-inline-size: var(--display-measure); }
 .hero-portfolio img { margin-block-start: var(--space-6); }
-.action-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-5); }
-.action-panel h2 { margin-block-end: var(--space-2); }
-.faq-item { border-block-start: var(--border-thin) solid var(--color-border); padding-block: var(--space-3); }
-.faq-item:last-child { border-block-end: var(--border-thin) solid var(--color-border); }
-.faq-item summary { color: var(--color-text); cursor: pointer; font-weight: var(--weight-strong); }
-.faq-item[open] summary { margin-block-end: var(--space-3); }

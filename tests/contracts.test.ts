@@ -44,9 +44,8 @@ test("Sanity and Payload normalize to the local content contract", async () => {
       if (url.pathname.startsWith("/api/globals/")) return Response.json({ ...local.settings, logo: { src: null } });
       if (url.pathname !== "/api/site-redirects") assert.equal(url.searchParams.get("where[_status][equals]"), "published");
       const rows = {
-        "/api/website-pages": local.pages.map(({ id, updatedAt, sections, ...page }) => ({
+        "/api/website-pages": local.pages.map(({ id, updatedAt, ...page }) => ({
           ...page, _status: "published", portableId: id, contentUpdatedAt: updatedAt, cta: page.cta ?? { label: null, path: null },
-          sections: sections.map(({ id, kind, ...section }) => ({ ...section, sectionId: id, blockType: kind })),
         })),
         "/api/site-policies": local.policies.map(({ id, ...policy }) => ({ ...policy, _status: "published", policyId: id })),
         "/api/site-redirects": local.redirects.map((entry) => ({ ...entry, status: String(entry.status) })),
@@ -71,24 +70,15 @@ test("rejects a draft returned by a credentialed published Payload request", asy
   }), /non-published record/);
 });
 
-test("checks section IDs, destinations, and launch copy", async () => {
+test("launch flags individual sample pages and unresolved action text", async () => {
   const site = resolveSite({ SITE_FIXTURE: "portfolio" });
   const content = await loadContent(site, { env: {} });
-  const home = content.pages[0];
-  const action = home.sections[0];
-  assert.equal(action.kind, "cta");
-  if (action.kind !== "cta") throw new Error("Expected the portfolio action");
-  const path = action.action.path;
-  action.action.path = "/missing/";
-  assert.equal(contentSchema.safeParse(content).success, false);
-  action.action.path = path;
-  home.sections.push(action);
-  assert.equal(contentSchema.safeParse(content).success, false);
-  home.sections.pop();
+  const home = content.pages.find((page) => page.path === "/");
+  assert.ok(home?.cta);
   content.settings.sample = false;
   assert.ok(productionIssues(site, content).some((item) => item.location === "/"));
   home.sample = false;
-  action.body = "{{approved quote}}";
+  home.cta.label = "{{approved action}}";
   assert.ok(productionIssues(site, content).some((item) => item.location === "/"));
 });
 

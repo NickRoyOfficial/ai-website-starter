@@ -7,7 +7,7 @@ export function formatJson(value: unknown) {
   return JSON.stringify(value, null, 2) + "\n";
 }
 
-function projectBrief(profile: ProfileName, name: string, goal: string) {
+function projectBrief(profile: ProfileName, name: string, goal: string, componentReference?: string) {
   const preset = profiles[profile];
   return [
     "# Project brief", "",
@@ -19,6 +19,7 @@ function projectBrief(profile: ProfileName, name: string, goal: string) {
     "| Primary action | " + goal.replaceAll("|", "\\|") + " |",
     "| Visual direction | " + preset.direction + " |",
     "| Content source | Local |",
+    "| Component reference | " + (componentReference ?? "Add the project’s repository URL or Markdown path.").replaceAll("|", "\\|") + " |",
     "| Content and assets | Replace the sample material with copy and assets approved for the project. |",
     "| Production domain and markets | Pending owner input |",
     "| Integrations and data handling | Record live providers and data flows before launch. |",
@@ -26,7 +27,7 @@ function projectBrief(profile: ProfileName, name: string, goal: string) {
   ].join("\n");
 }
 
-export async function profileFiles(profile: ProfileName, input: { name?: string; goal?: string; origin?: string } = {}) {
+export async function profileFiles(profile: ProfileName, input: { name?: string; goal?: string; origin?: string; componentReference?: string } = {}) {
   const preset = profiles[profile];
   const name = input.name ?? preset.example;
   const goal = input.goal ?? preset.goal;
@@ -41,6 +42,6 @@ export async function profileFiles(profile: ProfileName, input: { name?: string;
     "site.config.ts": 'import type { SiteConfig } from "./src/lib/config.ts";\n\nconst config: SiteConfig = ' +
       formatJson(config).trimEnd() + ";\n\nexport default config;\n",
     "content/site.json": formatJson(content),
-    "project/brief.md": projectBrief(profile, name, goal),
+    "project/brief.md": projectBrief(profile, name, goal, input.componentReference),
   };
 }

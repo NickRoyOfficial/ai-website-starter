@@ -93,20 +93,16 @@ test("all three profiles fit a narrow screen and pass representative axe checks"
 });
 
 
-test("section content renders and supports keyboard interaction across the profiles", async ({ page, request }) => {
-  await page.goto("/services/");
-  const question = page.getByText("What should I send for a quote?", { exact: true });
-  await question.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByText("Share the intended use", { exact: false })).toBeVisible();
-
-  await page.goto("http://127.0.0.1:4329/about/");
-  await page.getByRole("link", { name: "Read about the public stairs" }).click();
-  await expect(page.getByRole("heading", { name: "The public stairs" })).toBeVisible();
-
+test("portfolio and editorial pages link to their own content", async ({ page, request }) => {
   await page.goto("http://127.0.0.1:4330/");
   await expect(page.getByRole("heading", { name: "Selected work" })).toBeVisible();
-  await page.getByRole("link", { name: "Start a conversation" }).click();
+  await page.getByRole("link", { name: "Relay", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Relay", exact: true })).toBeVisible();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Contact" }).click();
   await expect(page.getByRole("heading", { name: "Project inquiries" })).toBeVisible();
   expect((await request.get("http://127.0.0.1:4330/rss.xml")).status()).toBe(404);
+
+  await page.goto("http://127.0.0.1:4329/");
+  await page.getByRole("link", { name: "The public stairs", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "The public stairs", exact: true })).toBeVisible();
 });

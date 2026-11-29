@@ -6,13 +6,7 @@ if (!input || !output) throw new Error("Usage: node seed.ts path/to/content.json
 const { settings, pages, policies, redirects } = contentSchema.parse(JSON.parse(await readFile(input, "utf8")));
 const ndjson = [
   { _id: "site-settings", _type: "siteSettings", ...settings, nav: settings.nav.map((link, i) => ({ ...link, _key: String(i) })) },
-  ...pages.map(({ id, sections, ...page }) => ({
-    _id: "page-" + id, _type: "websitePage", portableId: id, ...page,
-    sections: sections.map(({ id, kind, ...section }) => ({
-      _key: id, _type: kind, ...section,
-      items: "items" in section ? section.items.map((item, index) => ({ ...item, _key: String(index) })) : undefined,
-    })),
-  })),
+  ...pages.map(({ id, ...page }) => ({ _id: "page-" + id, _type: "websitePage", portableId: id, ...page })),
   ...policies.map(({ id, ...policy }) => ({ _id: "policy-" + id, _type: "sitePolicy", policyId: id, ...policy })),
   ...redirects.map((redirect, i) => ({ _id: "redirect-" + i, _type: "siteRedirect", ...redirect })),
 ].map((row) => JSON.stringify(row)).join("\n") + "\n";

@@ -48,24 +48,7 @@
       "title": "Services",
       "summary": "From the first framing drawings to the final raising.",
       "collection": "service",
-      "sample": true,
-      "sections": [
-        {
-          "id": "service-questions",
-          "kind": "faq",
-          "heading": "Planning questions",
-          "items": [
-            {
-              "question": "When should I get a timber framer involved?",
-              "answer": "Start when you have a site in mind and a rough plan. Early framing decisions can affect the span, roofline, and access for raising day."
-            },
-            {
-              "question": "What should I send for a quote?",
-              "answer": "Share the intended use, estimated dimensions, site location, and any available drawings."
-            }
-          ]
-        }
-      ]
+      "sample": true
     },
     {
       "id": "frame-design",

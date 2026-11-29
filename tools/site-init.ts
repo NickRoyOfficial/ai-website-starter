@@ -26,11 +26,12 @@ async function main() {
     name: { type: "string" },
     goal: { type: "string" },
     origin: { type: "string" },
+    "component-reference": { type: "string" },
     "dry-run": { type: "boolean" },
     help: { type: "boolean" },
   } });
   if (values.help || !process.argv.slice(2).length) {
-    console.log("pnpm site:init --profile studio|portfolio|editorial [--name NAME] [--goal GOAL] [--origin HTTPS_ORIGIN] [--dry-run]");
+    console.log("pnpm site:init --profile studio|portfolio|editorial [--name NAME] [--goal GOAL] [--origin HTTPS_ORIGIN] [--component-reference REPO_OR_MD] [--dry-run]");
     for (const [key, preset] of Object.entries(profiles)) console.log("  " + key + "  " + preset.label);
     return;
   }
@@ -40,6 +41,7 @@ async function main() {
     name: oneLine(values.name, "--name"),
     goal: oneLine(values.goal, "--goal"),
     origin: oneLine(values.origin, "--origin"),
+    componentReference: oneLine(values["component-reference"], "--component-reference"),
   });
   const defaults = await profileFiles("studio");
   const lockPath = "project/.site-init.lock";
