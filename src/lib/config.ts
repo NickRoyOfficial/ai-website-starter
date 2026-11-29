@@ -43,7 +43,7 @@ export const configSchema = z.object({
   }),
   design: z.object({
     theme: z.string().regex(/^[a-z][a-z0-9-]+$/),
-    layout: z.enum(["studio", "editorial"]),
+    layout: z.enum(["studio", "portfolio", "editorial"]),
     publicStyleGuide: z.boolean(),
   }),
   features: z.object({ llms: z.boolean(), feed: z.boolean(), search: z.boolean() }),

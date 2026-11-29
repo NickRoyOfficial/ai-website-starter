@@ -170,3 +170,8 @@ ul, ol { padding-inline-start: var(--space-5); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: var(--duration-none) !important; transition-duration: var(--duration-none) !important; scroll-behavior: auto !important; }
 }
+
+.hero-portfolio { background: var(--color-page); padding-block-end: var(--space-6); }
+.hero-portfolio .wrap { border-block-end: var(--border-thin) solid var(--color-border); padding-block-end: var(--space-7); }
+.hero-portfolio h1 { max-inline-size: var(--display-measure); }
+.hero-portfolio img { margin-block-start: var(--space-6); }

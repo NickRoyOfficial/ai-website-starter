@@ -5,77 +5,153 @@
     "businessType": "LocalBusiness",
     "sample": true,
     "nav": [
-      { "label": "Services", "path": "/services/" },
-      { "label": "Work", "path": "/work/" },
-      { "label": "About", "path": "/about/" },
-      { "label": "Journal", "path": "/journal/" },
-      { "label": "Contact", "path": "/contact/" }
+      {
+        "label": "Services",
+        "path": "/services/"
+      },
+      {
+        "label": "Work",
+        "path": "/work/"
+      },
+      {
+        "label": "About",
+        "path": "/about/"
+      },
+      {
+        "label": "Journal",
+        "path": "/journal/"
+      },
+      {
+        "label": "Contact",
+        "path": "/contact/"
+      }
     ]
   },
   "pages": [
     {
-      "id": "home", "path": "/", "kind": "home", "title": "Timber framing",
+      "id": "home",
+      "path": "/",
+      "kind": "home",
+      "title": "Timber framing",
       "heading": "Built around the frame.",
       "summary": "Timber-frame design and joinery for houses, barns, and additions.",
-      "cta": { "label": "Request a quote", "path": "/contact/" }
+      "cta": {
+        "label": "Request a quote",
+        "path": "/contact/"
+      },
+      "sample": true
     },
     {
-      "id": "services", "path": "/services/", "kind": "listing", "title": "Services",
-      "summary": "From the first framing drawings to the final raising.", "collection": "service"
+      "id": "services",
+      "path": "/services/",
+      "kind": "listing",
+      "title": "Services",
+      "summary": "From the first framing drawings to the final raising.",
+      "collection": "service",
+      "sample": true
     },
     {
-      "id": "frame-design", "path": "/services/frame-design/", "kind": "service", "title": "Frame design",
+      "id": "frame-design",
+      "path": "/services/frame-design/",
+      "kind": "service",
+      "title": "Frame design",
       "summary": "Work out the structure, joinery, and raising sequence before cutting timber.",
       "body": "## What you bring\n\nA site plan, sketches, or the drawings you have so far. Include the intended use and any dimensions you need to keep.\n\n## What the shop supplies\n\nFraming drawings and a joint schedule for review before layout begins.",
-      "cta": { "label": "Discuss a frame", "path": "/contact/" }
+      "cta": {
+        "label": "Discuss a frame",
+        "path": "/contact/"
+      },
+      "sample": true
     },
     {
-      "id": "joinery", "path": "/services/joinery/", "kind": "service", "title": "Joinery and raising",
+      "id": "joinery",
+      "path": "/services/joinery/",
+      "kind": "service",
+      "title": "Joinery and raising",
       "summary": "Lay out and cut the frame, trial-fit major joints, and prepare for assembly on site.",
-      "body": "## Before raising day\n\nReview the site access and lifting sequence alongside the framing plan. Identify which assemblies can be fitted on the ground."
+      "body": "## Before raising day\n\nReview the site access and lifting sequence alongside the framing plan. Identify which assemblies can be fitted on the ground.",
+      "sample": true
     },
     {
-      "id": "work", "path": "/work/", "kind": "listing", "title": "Selected work",
-      "summary": "Framing decisions illustrated through sample projects.", "collection": "work"
+      "id": "work",
+      "path": "/work/",
+      "kind": "listing",
+      "title": "Selected work",
+      "summary": "Framing decisions illustrated through sample projects.",
+      "collection": "work",
+      "sample": true
     },
     {
-      "id": "ridge-barn", "path": "/work/ridge-barn/", "kind": "work", "title": "The ridge barn",
+      "id": "ridge-barn",
+      "path": "/work/ridge-barn/",
+      "kind": "work",
+      "title": "The ridge barn",
       "summary": "A sample two-bay workshop with a clear span for tools and assembly.",
-      "body": "## The plan\n\nA central bay stays clear for moving stock. The end bay holds a bench and storage, with daylight from the gable."
+      "body": "## The plan\n\nA central bay stays clear for moving stock. The end bay holds a bench and storage, with daylight from the gable.",
+      "sample": true
     },
     {
-      "id": "about", "path": "/about/", "kind": "page", "title": "About the workshop",
+      "id": "about",
+      "path": "/about/",
+      "kind": "page",
+      "title": "About the workshop",
       "summary": "A small shop focused on the decisions that make a frame work.",
-      "body": "The frame sets the rhythm of a building. Northline develops that structure with the people who will build and use it.\n\nStart with the [shop services](/services/) or tell us what you’re planning."
+      "body": "The frame sets the rhythm of a building. Northline develops that structure with the people who will build and use it.\n\nStart with the [shop services](/services/) or tell us what you’re planning.",
+      "sample": true
     },
     {
-      "id": "journal", "path": "/journal/", "kind": "listing", "title": "Shop journal",
-      "summary": "Notes on planning a timber frame.", "collection": "article"
+      "id": "journal",
+      "path": "/journal/",
+      "kind": "listing",
+      "title": "Shop journal",
+      "summary": "Notes on planning a timber frame.",
+      "collection": "article",
+      "sample": true
     },
     {
-      "id": "planning-a-raising", "path": "/journal/planning-a-raising/", "kind": "article", "title": "Planning a raising",
+      "id": "planning-a-raising",
+      "path": "/journal/planning-a-raising/",
+      "kind": "article",
+      "title": "Planning a raising",
       "summary": "The questions to settle before a frame leaves the shop.",
       "publishedAt": "2026-11-28",
-      "body": "## Start with the site\n\nMap the approach, the assembly area, and the lifting position before assigning responsibilities. Work through the sequence with the crew while there is still time to change the plan."
+      "body": "## Start with the site\n\nMap the approach, the assembly area, and the lifting position before assigning responsibilities. Work through the sequence with the crew while there is still time to change the plan.",
+      "sample": true
     },
     {
-      "id": "contact", "path": "/contact/", "kind": "contact", "title": "Request a quote",
-      "summary": "Tell us what you want to build and how far along the plans are."
+      "id": "contact",
+      "path": "/contact/",
+      "kind": "contact",
+      "title": "Request a quote",
+      "summary": "Tell us what you want to build and how far along the plans are.",
+      "sample": true
     }
   ],
   "policies": [
     {
-      "id": "privacy", "title": "Privacy policy", "status": "draft",
+      "id": "privacy",
+      "title": "Privacy policy",
+      "status": "draft",
       "body": "## Information and purpose\n\nDescribe what this site and its service providers collect, the reason for each use, and where information is sent.\n\n## Retention and choices\n\nSpecify retention periods, applicable rights, how to make a request, and the contact responsible for privacy."
     },
     {
-      "id": "terms", "title": "Terms of use", "status": "draft",
+      "id": "terms",
+      "title": "Terms of use",
+      "status": "draft",
       "body": "## Site operator and scope\n\nIdentify who operates the site and the services or information these terms cover.\n\n## Use of the site\n\nDocument applicable use terms, content rights, contact details, and any conditions specific to the site’s features."
     },
     {
-      "id": "cookies", "title": "Cookie notice", "status": "draft",
+      "id": "cookies",
+      "title": "Cookie notice",
+      "status": "draft",
       "body": "## Cookies and similar storage\n\nDescribe the site’s storage, why it is used, the providers involved, and when each item expires. Include how visitors can change their preferences."
     }
   ],
-  "redirects": [{ "from": "/projects/", "to": "/work/", "status": 301 }]
+  "redirects": [
+    {
+      "from": "/projects/",
+      "to": "/work/",
+      "status": 301
+    }
+  ]
 }

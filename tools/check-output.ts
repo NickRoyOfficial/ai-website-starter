@@ -9,6 +9,7 @@ const site = resolveSite();
 const output = resolve(process.argv[2] ?? "dist");
 const problems: string[] = [];
 const pages = new Map<string, { ids: Set<string>; links: string[] }>();
+const assets = new Set<string>();
 let scripts = 0;
 let styles = 0;
 const files = await readdir(output, { recursive: true });
@@ -16,11 +17,13 @@ for (const file of files) {
   const filename = resolve(output, file);
   const info = await stat(filename);
   if (!info.isFile()) continue;
+  const assetPath = "/" + relative(output, filename).split(sep).join("/");
+  assets.add(assetPath);
   if (filename.endsWith(".js")) scripts += info.size;
   if (filename.endsWith(".css")) styles += info.size;
   if (!filename.endsWith(".html")) continue;
   if (info.size > site.budgets.pageBytes) problems.push(file + " exceeds the HTML byte budget.");
-  const url = "/" + relative(output, filename).split(sep).join("/").replace(/index\.html$/, "");
+  const url = assetPath.replace(/(?:^|\/)index\.html$/, "/");
   const $ = load(await readFile(filename, "utf8"));
   if ($("h1").length !== 1) problems.push(url + " needs exactly one H1.");
   if (!$('meta[name="description"]').attr("content")) problems.push(url + " is missing its description.");
@@ -37,14 +40,18 @@ if (styles > site.budgets.styleBytes) problems.push("CSS exceeds the byte budget
 const redirects = new Set((await readFile(resolve(output, "_redirects"), "utf8")).split("\n").filter(Boolean).map((line) => line.split(" ")[0]));
 for (const [path, { links }] of pages) {
   for (const href of links) {
-    const url = new URL(href, site.origin + path);
-    if (url.origin !== site.origin) continue;
-    const target = url.pathname;
-    const targetPage = pages.get(target) ?? pages.get(target + "/");
-    if (targetPage) {
-      if (url.hash && !targetPage.ids.has(decodeURIComponent(url.hash.slice(1)))) problems.push(path + " links to missing anchor " + href);
-    } else if (!redirects.has(target) && !existsSync(resolve(output, "." + target))) {
-      problems.push(path + " links to missing path " + href);
+    try {
+      const url = new URL(href, site.origin + path);
+      if (url.origin !== site.origin) continue;
+      const target = decodeURIComponent(url.pathname);
+      const targetPage = pages.get(target) ?? pages.get(target + "/");
+      if (targetPage) {
+        if (url.hash && !targetPage.ids.has(decodeURIComponent(url.hash.slice(1)))) problems.push(path + " links to missing anchor " + href);
+      } else if (!redirects.has(target) && !assets.has(target)) {
+        problems.push(path + " links to missing path " + href);
+      }
+    } catch {
+      problems.push(path + " links to malformed URL " + href);
     }
   }
 }

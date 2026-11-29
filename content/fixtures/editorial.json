@@ -4,40 +4,87 @@
     "description": "A sample publication about the places and systems people share.",
     "sample": true,
     "nav": [
-      { "label": "Articles", "path": "/articles/" },
-      { "label": "About", "path": "/about/" }
+      {
+        "label": "Articles",
+        "path": "/articles/"
+      },
+      {
+        "label": "About",
+        "path": "/about/"
+      }
     ]
   },
   "pages": [
     {
-      "id": "field-notes", "path": "/", "kind": "home", "title": "Field Notes",
+      "id": "field-notes",
+      "path": "/",
+      "kind": "home",
+      "title": "Field Notes",
       "heading": "The places we make together.",
       "summary": "An independent journal about public spaces, local infrastructure, and where the two meet.",
-      "cta": { "label": "Read the journal", "path": "/articles/" }
+      "cta": {
+        "label": "Read the journal",
+        "path": "/articles/"
+      },
+      "sample": true
     },
     {
-      "id": "articles", "path": "/articles/", "kind": "listing", "title": "Articles",
-      "summary": "Reports and essays on everyday places.", "collection": "article"
+      "id": "articles",
+      "path": "/articles/",
+      "kind": "listing",
+      "title": "Articles",
+      "summary": "Reports and essays on everyday places.",
+      "collection": "article",
+      "sample": true
     },
     {
-      "id": "public-stairs", "path": "/articles/public-stairs/", "kind": "article",
+      "id": "public-stairs",
+      "path": "/articles/public-stairs/",
+      "kind": "article",
       "title": "The public stairs",
       "summary": "What a plain set of stairs does for the neighborhood around it.",
       "publishedAt": "2026-10-08",
-      "body": "A path between two streets becomes a place to stop when it has a landing wide enough for two people. Where the route changes direction, the view changes too."
+      "body": "A path between two streets becomes a place to stop when it has a landing wide enough for two people. Where the route changes direction, the view changes too.",
+      "sample": true
     },
     {
-      "id": "winter-library", "path": "/articles/winter-library/", "kind": "article",
+      "id": "winter-library",
+      "path": "/articles/winter-library/",
+      "kind": "article",
       "title": "A library in winter",
       "summary": "A quiet room and a warm seat are public services in their own right.",
       "publishedAt": "2026-11-05",
-      "body": "One end of the reading room catches the early light. The far tables stay in use well after it moves across the floor."
+      "body": "One end of the reading room catches the early light. The far tables stay in use well after it moves across the floor.",
+      "sample": true
     },
     {
-      "id": "field-notes-about", "path": "/about/", "kind": "page", "title": "About Field Notes",
-      "summary": "A publication for people who pay attention to how places work."
+      "id": "field-notes-about",
+      "path": "/about/",
+      "kind": "page",
+      "title": "About Field Notes",
+      "summary": "A publication for people who pay attention to how places work.",
+      "sample": true
     }
   ],
-  "policies": [],
+  "policies": [
+    {
+      "id": "privacy",
+      "title": "Privacy policy",
+      "status": "draft",
+      "body": "## Information and purpose\n\nDescribe what this site and its service providers collect, the reason for each use, and where information is sent.\n\n## Retention and choices\n\nSpecify retention periods, applicable rights, how to make a request, and the contact responsible for privacy."
+    },
+    {
+      "id": "terms",
+      "title": "Terms of use",
+      "status": "draft",
+      "body": "## Site operator and scope\n\nIdentify who operates the site and the services or information these terms cover.\n\n## Use of the site\n\nDocument applicable use terms, content rights, contact details, and any conditions specific to the site’s features."
+    },
+    {
+      "id": "cookies",
+      "title": "Cookie notice",
+      "status": "draft",
+      "body": "## Cookies and similar storage\n\nDescribe the site’s storage, why it is used, the providers involved, and when each item expires. Include how visitors can change their preferences."
+    }
+  ],
   "redirects": []
 }

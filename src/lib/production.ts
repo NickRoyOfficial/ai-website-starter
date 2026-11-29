@@ -11,7 +11,7 @@ export function productionIssues(config: ResolvedConfig, content: Content) {
   if (content.settings.sample) issues.push({ location: "settings.sample", message: "Replace sample business details and review all copy before clearing the sample flag." });
   const placeholder = /\{\{[^}]+\}\}|lorem ipsum|(?:^|\s)TODO:/i;
   for (const page of content.pages) {
-    if (page.sample || [page.title, page.heading, page.summary, page.body].some((part) => part && placeholder.test(part))) {
+    if (page.sample || [page.title, page.heading, page.summary, page.body, page.cta?.label].some((part) => part && placeholder.test(part))) {
       issues.push({ location: page.path, message: "Replace sample content or unresolved placeholders." });
     }
   }

@@ -64,10 +64,11 @@ async function payloadContent(env: Env, drafts: boolean, request: Fetcher) {
     throw new Error("Use an HTTPS Payload origin, or a loopback HTTP origin for local development.");
   }
   const auth = env.PAYLOAD_API_KEY ? "users API-Key " + env.PAYLOAD_API_KEY : undefined;
-  const fetchEndpoint = (path: string, page?: number) => {
+  const fetchEndpoint = (path: string, page?: number, publishedOnly = false) => {
     const url = new URL(path, base);
     url.searchParams.set("depth", "1");
     if (drafts) url.searchParams.set("draft", "true");
+    if (publishedOnly) url.searchParams.set("where[_status][equals]", "published");
     if (page) {
       url.searchParams.set("limit", "100");
       url.searchParams.set("page", String(page));
@@ -75,13 +76,17 @@ async function payloadContent(env: Env, drafts: boolean, request: Fetcher) {
     }
     return requestJson(url, auth, request);
   };
-  async function list(path: string) {
+  async function list(path: string, hasDrafts = false) {
+    const publishedOnly = hasDrafts && !drafts;
     const documents: Record<string, unknown>[] = [];
     let page = 1;
     for (;;) {
-      const result = await fetchEndpoint(path, page);
+      const result = await fetchEndpoint(path, page, publishedOnly);
       if (!Array.isArray(result.docs) || typeof result.hasNextPage !== "boolean" || result.page !== page) {
         throw new Error("Unexpected Payload collection response from " + path);
+      }
+      if (publishedOnly && result.docs.some((doc: Record<string, unknown>) => doc._status !== "published")) {
+        throw new Error("Payload returned a non-published record from " + path);
       }
       documents.push(...result.docs);
       if (!result.hasNextPage) return documents;
@@ -90,8 +95,8 @@ async function payloadContent(env: Env, drafts: boolean, request: Fetcher) {
   }
   const [settings, pages, policies, redirects] = await Promise.all([
     fetchEndpoint("/api/globals/site-settings"),
-    list("/api/website-pages"),
-    list("/api/site-policies"),
+    list("/api/website-pages", true),
+    list("/api/site-policies", true),
     list("/api/site-redirects"),
   ]);
   function normalizeImage(value: Record<string, unknown> | null | undefined) {
