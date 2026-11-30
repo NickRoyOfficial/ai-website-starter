@@ -1,7 +1,19 @@
 # Upgrade a site built from the starter
 
-The `starterVersion` field in `site.config.ts` records the starting release. Review the release notes and compare your checkout with the new starter. Apply changes on an upgrade branch and keep a backup of both the current deployment and content before applying schema migrations.
+## Update shared checks
 
-The site config, brief, theme, project page compositions, local content, and assets belong to the adopter. Merge new fields and shared components into them selectively. Foundation updates belong in the runtime, adapters, and verification code. Test fixtures and expected validation behavior should change only for an intentional upgrade.
+Starting with 0.3.0, the design, built-output, and launch review checks are a versioned workspace package. Fresh copies use the bundled package. For sites that share a maintenance workflow, point each site at the same reviewed starter commit in a normal dependency update.
 
-Run the old site checks first. After migration, run `pnpm verify` and compare the URLs, theme, navigation, and CMS publishing behavior on the upgrade branch. Recheck the launch report before deploying. Keep the old deployment and database backup until the upgraded site passes the live checks.
+```sh
+pnpm add -Dw "github:NickRoyOfficial/ai-website-starter#FULL_UPSTREAM_COMMIT_SHA&path:/packages/starter-checks"
+pnpm verify
+pnpm launch:check
+```
+
+Replace `FULL_UPSTREAM_COMMIT_SHA` with the full commit SHA of the reviewed upstream version. Commit `package.json` and `pnpm-lock.yaml` together. This dependency update can go through the same batch PR process you use for other dependencies. Revert the dependency update to restore the previous checker version.
+
+## Update the foundation
+
+The `starterVersion` in `site.config.ts` records the original starter version. Review upstream changes on a branch. Apply site runtime or content schema changes selectively, then run the suite and check canonical URLs and editing behavior before publishing. Keep the previous deployment and native CMS backups until the upgrade passes its live checks.
+
+For a site based on 0.2.x, bring over the 0.3.0 check wrappers, workspace package, and dependency settings once to use package updates. Replace the old free-text reviews and policy exceptions in `project/launch.json` with [dated records](launch.md). Keep existing notes as review context.

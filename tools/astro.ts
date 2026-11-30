@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isProfile } from "../src/lib/profiles.ts";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 const [command, ...flags] = process.argv.slice(2);
@@ -11,6 +12,15 @@ if ((command === "dev" || command === "preview") && !flags.includes("--backgroun
 }
 const env: NodeJS.ProcessEnv = { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" };
 delete env.STARTER_BUILD_SNAPSHOT;
+const example = flags.indexOf("--example");
+if (example !== -1) {
+  const name = flags[example + 1];
+  if (!name || !isProfile(name) || (command !== "dev" && command !== "build")) {
+    throw new Error("Use --example studio|portfolio|editorial with pnpm dev or pnpm build.");
+  }
+  env.SITE_FIXTURE = name;
+  flags.splice(example, 2);
+}
 if (command !== "dev") delete env.CMS_DRAFTS;
 if (env.CMS_DRAFTS === "1" && flags.some((flag) => flag === "--host" || flag.startsWith("--host="))) {
   throw new Error("CMS draft preview binds to loopback.");

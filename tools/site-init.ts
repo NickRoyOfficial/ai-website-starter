@@ -25,13 +25,14 @@ async function main() {
     profile: { type: "string" },
     name: { type: "string" },
     goal: { type: "string" },
+    description: { type: "string" },
     origin: { type: "string" },
     "component-reference": { type: "string" },
     "dry-run": { type: "boolean" },
     help: { type: "boolean" },
   } });
   if (values.help || !process.argv.slice(2).length) {
-    console.log("pnpm site:init --profile studio|portfolio|editorial [--name NAME] [--goal GOAL] [--origin HTTPS_ORIGIN] [--component-reference REPO_OR_MD] [--dry-run]");
+    console.log("pnpm site:init --profile studio|portfolio|editorial [--name NAME] [--goal GOAL] [--description SUMMARY] [--origin HTTPS_ORIGIN] [--component-reference REPO_OR_MD] [--dry-run]");
     for (const [key, preset] of Object.entries(profiles)) console.log("  " + key + "  " + preset.label);
     return;
   }
@@ -40,6 +41,7 @@ async function main() {
   const plan = await profileFiles(values.profile, {
     name: oneLine(values.name, "--name"),
     goal: oneLine(values.goal, "--goal"),
+    description: oneLine(values.description, "--description"),
     origin: oneLine(values.origin, "--origin"),
     componentReference: oneLine(values["component-reference"], "--component-reference"),
   });
@@ -83,7 +85,7 @@ async function main() {
       }
       throw error;
     }
-    console.log("Set up " + values.profile + ". Run pnpm dev for the preview. Sample pages still need project copy before launch.");
+    console.log("Set up " + values.profile + ". Run pnpm dev for the preview. Complete the project copy before launch.");
   } finally {
     if (lock) {
       await lock.close();

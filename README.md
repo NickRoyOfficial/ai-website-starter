@@ -1,39 +1,32 @@
 # AI website starter
 
-**Get from a brief to a working website preview faster.**
+**Ship custom Astro sites with AI and use the same launch checks on every client project.**
 
-Give your coding agent a ready-to-run Astro and TypeScript site with a live style guide, flexible CMS options, and launch checks built in. A local preview runs without API keys.
+Give Codex or Claude Code your brief, brand rules, and component reference. Start with a working local preview, keep design decisions in one place, and hand off a launch report that shows what passed and what still needs review.
 
 ## ✨ What you get
 
-- **Start with the right layout.** Pick a service site, a portfolio with case studies, or an editorial site with an article archive. Each comes with sample pages and a distinct theme.
-- **Keep the whole site on brand.** Shared tokens control color, typography, spacing, and motion. The live style guide shows token values and interface states, and CI catches unapproved style values.
-- **Choose how you manage content.** Start with Markdown and JSON, connect Sanity, or host your own Payload CMS. The same content model works with all three.
-- **Cover the launch essentials.** Get SEO metadata, sitemaps, redirects, optional `llms.txt`, privacy and terms templates, cookie preferences, and an optional live contact form.
-- **Catch problems before publishing.** Check links, content, accessibility, and performance budgets. See what still needs review in the launch report.
+- **Brand rules in code.** A live style guide, shared tokens, and checks that catch raw values and tokens used in the wrong role.
+- **Content you can move.** Edit local content in Git. Add Sanity or self-hosted Payload when a client needs an editor.
+- **Launch essentials wired in.** SEO metadata, sitemaps, redirects, optional `llms.txt`, policy templates, consent controls, and an optional contact form.
+- **A repeatable handoff.** Check links, preview indexing, accessibility, and asset budgets. Record owner reviews separately from automated results.
 
-## 🚀 Build with your AI
+## 🚀 Start a project
 
-Give Codex or Claude Code this repo, your brief, and any brand assets. Include your component repo or Markdown guide in the brief.
-
-> Follow `AGENTS.md`. Build a site for [business] with [main goal] as the primary action. Use the supplied brand assets. Open a working preview, run the checks, and report any launch blockers.
-
-## 💻 Run locally
-
-Use the pinned Node and pnpm versions in `.node-version` and `package.json`.
+Use the Node version in `.node-version` and the pnpm version in `package.json`.
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm site:init --profile studio --name "Your Business" --goal "Collect project inquiries"
 pnpm dev
 ```
 
-Open `http://127.0.0.1:4321/` for the site or `/style-guide/` for the design system. To start a new portfolio, run `pnpm site:init --profile portfolio --name "Your Studio"` before starting the preview. The other profiles are `studio` and `editorial`. Add `--component-reference` to record the repo URL or Markdown path you want the agent to use. Install Chromium with `pnpm exec playwright install chromium`, then run `pnpm verify`. For a launch report, run `pnpm launch:check`.
+Choose `studio`, `portfolio`, or `editorial`. Preview the site at `http://127.0.0.1:4321/` and its tokens at `/style-guide/`. Local content needs no CMS account or API keys.
 
-## 📚 Guides
+> Read `AGENTS.md` and the project brief. Build the site around [goal], using my brand guide and [component repo or Markdown path]. Show me the preview, run the checks, and list any launch blockers.
 
-- [Start and customize a site](docs/workflows/start.md)
-- [Connect or migrate a CMS](docs/workflows/cms.md)
-- [Launch and verify a release](docs/workflows/launch.md)
-- [Upgrade an existing site](docs/workflows/upgrade.md)
+## 👀 See it in use
 
-[MIT license](LICENSE) · [Demo asset notes](docs/assets.md)
+[Explore Rook Studio and Field Notes](docs/examples/README.md). See two distinct sites built on the same foundation, with screenshots, runnable examples, and launch reports.
+
+[Start and customize](docs/workflows/start.md) · [Connect a CMS](docs/workflows/cms.md) · [Verify a launch](docs/workflows/launch.md) · [Upgrade shared checks](docs/workflows/upgrade.md) · [MIT license](LICENSE)

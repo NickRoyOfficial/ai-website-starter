@@ -1,0 +1,167 @@
+{
+  "example": "portfolio",
+  "builtOutput": {
+    "pages": 13,
+    "scriptBytes": 4484,
+    "styleBytes": 20443
+  },
+  "launch": {
+    "blocking": true,
+    "findings": [
+      {
+        "status": "failed",
+        "source": "automated",
+        "location": "site.config.ts > mode",
+        "message": "Switch to production after project review.",
+        "blocking": true
+      },
+      {
+        "status": "failed",
+        "source": "automated",
+        "location": "site.config.ts > origin",
+        "message": "Set the real canonical HTTPS domain.",
+        "blocking": true
+      },
+      {
+        "status": "failed",
+        "source": "automated",
+        "location": "settings.sample",
+        "message": "Replace sample business details and review all copy before clearing the sample flag.",
+        "blocking": true
+      },
+      {
+        "status": "failed",
+        "source": "automated",
+        "location": "/",
+        "message": "Replace sample content or unresolved placeholders.",
+        "blocking": true
+      },
+      {
+        "status": "failed",
+        "source": "automated",
+        "location": "/work/",
+        "message": "Replace sample content or unresolved placeholders.",
+        "blocking": true
+      },
+      {
+        "status": "failed",
+        "source": "automated",
+        "location": "/work/relay/",
+        "message": "Replace sample content or unresolved placeholders.",
+        "blocking": true
+      },
+      {
+        "status": "failed",
+        "source": "automated",
+        "location": "/work/shelf/",
+        "message": "Replace sample content or unresolved placeholders.",
+        "blocking": true
+      },
+      {
+        "status": "failed",
+        "source": "automated",
+        "location": "/about/",
+        "message": "Replace sample content or unresolved placeholders.",
+        "blocking": true
+      },
+      {
+        "status": "failed",
+        "source": "automated",
+        "location": "/contact/",
+        "message": "Replace sample content or unresolved placeholders.",
+        "blocking": true
+      },
+      {
+        "status": "failed",
+        "source": "automated",
+        "location": "site.config.ts > contact.mode",
+        "message": "Select Worker delivery or turn off the form.",
+        "blocking": true
+      },
+      {
+        "status": "needs-review",
+        "source": "manual",
+        "location": "/privacy/",
+        "blocking": true,
+        "message": "Record a policy review or a dated scope exception with a reviewer and reason."
+      },
+      {
+        "status": "needs-review",
+        "source": "manual",
+        "location": "/terms/",
+        "blocking": true,
+        "message": "Record a policy review or a dated scope exception with a reviewer and reason."
+      },
+      {
+        "status": "needs-review",
+        "source": "manual",
+        "location": "/cookies/",
+        "blocking": true,
+        "message": "Record a policy review or a dated scope exception with a reviewer and reason."
+      },
+      {
+        "status": "needs-review",
+        "source": "manual",
+        "location": "project/launch.json > reviews.content",
+        "blocking": true,
+        "message": "Content and assets requires a reviewer, review date, and evidence. Replace any legacy note or placeholder."
+      },
+      {
+        "status": "needs-review",
+        "source": "manual",
+        "location": "project/launch.json > reviews.accessibility",
+        "blocking": true,
+        "message": "Manual accessibility requires a reviewer, review date, and evidence. Replace any legacy note or placeholder."
+      },
+      {
+        "status": "needs-review",
+        "source": "manual",
+        "location": "project/launch.json > reviews.privacy",
+        "blocking": true,
+        "message": "Privacy and consent behavior requires a reviewer, review date, and evidence. Replace any legacy note or placeholder."
+      },
+      {
+        "status": "needs-review",
+        "source": "manual",
+        "location": "project/launch.json > reviews.deployment",
+        "blocking": true,
+        "message": "Deployment plan requires a reviewer, review date, and evidence. Replace any legacy note or placeholder."
+      },
+      {
+        "status": "needs-review",
+        "source": "manual",
+        "location": "project/launch.json > reviews.recovery",
+        "blocking": true,
+        "message": "Recovery plan requires a reviewer, review date, and evidence. Replace any legacy note or placeholder."
+      },
+      {
+        "status": "needs-review",
+        "source": "manual",
+        "location": "project/launch.json > reviews.formDelivery",
+        "blocking": true,
+        "message": "Staging form delivery requires a reviewer, review date, and evidence. Replace any legacy note or placeholder."
+      },
+      {
+        "status": "needs-review",
+        "source": "manual",
+        "location": "project/launch.json > reviews.liveFormDelivery",
+        "blocking": false,
+        "message": "After deployment, verify delivery to the production inbox and record the result."
+      },
+      {
+        "status": "not-applicable",
+        "source": "automated",
+        "location": "Privacy controls",
+        "message": "No optional integrations configured.",
+        "blocking": false
+      },
+      {
+        "status": "needs-review",
+        "source": "automated",
+        "location": "Live site",
+        "blocking": false,
+        "message": "Run pnpm launch:check --live after deployment."
+      }
+    ]
+  }
+}

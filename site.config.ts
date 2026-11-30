@@ -1,7 +1,7 @@
 import type { SiteConfig } from "./src/lib/config.ts";
 
 const config: SiteConfig = {
-  "starterVersion": "0.2.0",
+  "starterVersion": "0.3.0",
   "mode": "preview",
   "origin": "https://northline.example",
   "locale": "en-US",

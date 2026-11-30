@@ -174,4 +174,18 @@ ul, ol { padding-inline-start: var(--space-5); }
 .hero-portfolio { background: var(--color-page); padding-block-end: var(--space-6); }
 .hero-portfolio .wrap { border-block-end: var(--border-thin) solid var(--color-border); padding-block-end: var(--space-7); }
 .hero-portfolio h1 { max-inline-size: var(--display-measure); }
-.hero-portfolio img { margin-block-start: var(--space-6); }
+.hero-portfolio .wrap:has(img) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr);
+  align-items: center;
+  gap: var(--space-7);
+}
+.hero-portfolio img { margin-block-start: 0; inline-size: 100%; }
+.hero-editorial img {
+  display: block;
+  margin: var(--space-7) auto 0;
+  max-inline-size: min(100%, var(--measure));
+}
+@media (--stack) {
+  .hero-portfolio .wrap:has(img) { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+}

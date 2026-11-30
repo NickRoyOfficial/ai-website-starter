@@ -30,7 +30,14 @@
         "label": "Browse the work",
         "path": "/work/"
       },
-      "sample": true
+      "sample": true,
+      "body": "## A small studio for work that needs to hold together.\n\nRook develops visual identities and websites as one system. The projects below show how a direction carries through a printed piece, a web catalog, and the things a team needs to make next.",
+      "image": {
+        "src": "/examples/rook-cover.webp",
+        "alt": "Cobalt print samples and cream paper on a studio desk",
+        "width": 1200,
+        "height": 800
+      }
     },
     {
       "id": "work",

@@ -45,7 +45,7 @@ export function isProfile(value: string): value is ProfileName {
 export function starterConfig(profile: ProfileName): SiteConfig {
   const preset = profiles[profile];
   return {
-    starterVersion: "0.2.0",
+    starterVersion: "0.3.0",
     mode: "preview",
     origin: preset.origin,
     locale: "en-US",
