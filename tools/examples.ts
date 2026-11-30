@@ -9,6 +9,11 @@ const examples = [
   { profile: "portfolio", name: "Rook Studio", description: "A creative portfolio with case studies and a simulated project inquiry." },
   { profile: "editorial", name: "Field Notes", description: "An independent journal with an article archive, search, and RSS." },
 ] as const;
+const hosting = process.env.STARTER_EXAMPLE_URL;
+const base = hosting ? new URL(hosting) : undefined;
+if (base && (base.protocol !== "https:" || base.username || base.password || base.search || base.hash || !base.pathname.endsWith("/"))) {
+  throw new Error("Use an HTTPS example gallery URL with a trailing slash.");
+}
 const output = resolve("dist-examples");
 const temporary = await mkdtemp(resolve(".example-build-"));
 
@@ -19,7 +24,9 @@ try {
     const build = spawnSync(process.execPath, ["tools/astro.ts", "build", "--outDir", directory], { env, stdio: "inherit" });
     if (build.error) throw build.error;
     if (build.status !== 0) throw new Error("Could not build the " + profile + " example.");
-    const checks = await inspectOutput(directory, resolveSite(env));
+    const site = resolveSite(env);
+    const publishedUrl = base && new URL(profile + "/", base).href;
+    const checks = await inspectOutput(directory, site);
     if (checks.problems.length) throw new Error(checks.problems.join("\n"));
 
     const report = spawnSync(process.execPath, ["tools/launch.ts", "--json"], { env, encoding: "utf8" });
@@ -35,10 +42,17 @@ try {
     }, null, 2) + "\n");
 
     for (const file of await readdir(directory, { recursive: true })) {
-      if (!file.endsWith(".html")) continue;
+      const html = file.endsWith(".html");
+      if (!html && !(publishedUrl && file === "rss.xml")) continue;
       const filename = join(directory, file);
+      const source = await readFile(filename, "utf8");
+      const value = publishedUrl ? source.replaceAll(site.origin + "/", publishedUrl) : source;
+      if (!html) {
+        await writeFile(filename, value);
+        continue;
+      }
       const from = "/" + posix.dirname(file.split(sep).join("/"));
-      const $ = load(await readFile(filename, "utf8"));
+      const $ = load(value);
       for (const attr of ["href", "src", "action"]) {
         $("[" + attr + "]").each((_, element) => {
           const value = $(element).attr(attr);

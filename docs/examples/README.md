@@ -1,6 +1,6 @@
 # See the starter in use
 
-Two fictional sites, built from the same foundation. The examples use local Git content and run without accounts or API keys.
+[Open the live gallery](https://nickroyofficial.github.io/ai-website-starter/) to explore both fictional sites. The examples use local Git content and run without accounts or API keys.
 
 | Example | What to try | Launch report |
 |---|---|---|

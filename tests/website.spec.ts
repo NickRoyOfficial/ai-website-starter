@@ -106,3 +106,11 @@ test("portfolio and editorial pages link to their own content", async ({ page, r
   await page.getByRole("link", { name: "The public stairs", exact: true }).click();
   await expect(page.getByRole("heading", { name: "The public stairs", exact: true })).toBeVisible();
 });
+
+test("editorial example exposes example articles in its RSS feed", async ({ request }) => {
+  const editorial = await request.get("http://127.0.0.1:4329/rss.xml");
+  expect(editorial.ok()).toBe(true);
+  expect(await editorial.text()).toContain("<item><title>A library in winter</title>");
+  const studio = await request.get("/rss.xml");
+  expect(await studio.text()).not.toContain("<item>");
+});
