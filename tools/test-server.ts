@@ -18,7 +18,7 @@ const headers = Object.fromEntries(staticHeaders(resolveSite()).split("\n").filt
   const index = line.indexOf(":");
   return [line.slice(2, index), line.slice(index + 1).trim()];
 }));
-const types: Record<string, string> = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".xml": "application/xml", ".txt": "text/plain" };
+const types: Record<string, string> = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".webp": "image/webp", ".xml": "application/xml", ".txt": "text/plain" };
 
 createServer(async (request, response) => {
   try {

@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { designTokenRoles } from "@nickroyofficial/starter-checks/styles";
 
 const key = z.string().regex(/^[a-z][a-z0-9-]*$/);
 const definitions = z.record(key, z.string().min(1).refine((value) =>
@@ -11,12 +12,16 @@ const themeSchema = z.object({
   palette: definitions,
   base: definitions,
   dark: definitions,
+  roles: z.record(key, z.enum(designTokenRoles)).optional(),
   breakpoints: z.record(key, z.string().regex(/^\(width\s*(?:<=|>=)\s*\d+(?:\.\d+)?(?:rem|px)\)$/)),
   themes: z.record(key, z.object({ label: z.string().min(1), light: definitions, dark: definitions })),
 });
 
 export const theme = themeSchema.parse(JSON.parse(readFileSync("theme/tokens.json", "utf8")));
 export const tokenNames = new Set(Object.keys(theme.base));
+for (const name of Object.keys(theme.roles ?? {})) {
+  if (!tokenNames.has(name)) throw new Error("Role registered for unknown token: " + name);
+}
 export const tokenFile = resolve("src/styles/tokens.generated.css");
 
 function rules(selector: string, values: Record<string, string>) {

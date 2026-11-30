@@ -23,3 +23,5 @@ project/.site-init.lock
 project/*.tmp
 site.config.ts.*.tmp
 content/site.json.*.tmp
+dist-examples/
+.example-build-*/

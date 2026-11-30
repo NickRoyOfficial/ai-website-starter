@@ -1,6 +1,6 @@
 {
   "name": "ai-website-starter",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -20,6 +20,7 @@
     "check:output": "node tools/check-output.ts",
     "verify": "pnpm theme:check && pnpm check && pnpm test && pnpm build && pnpm check:output && pnpm test:browser",
     "launch:check": "node tools/launch.ts",
+    "examples:build": "node tools/examples.ts",
     "content:export": "node tools/content-export.ts",
     "worker:preview": "pnpm build && wrangler dev",
     "deploy": "node tools/deploy.ts"
@@ -33,12 +34,12 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
+    "@nickroyofficial/starter-checks": "workspace:*",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.11",
     "@types/sanitize-html": "2.16.2",
     "cheerio": "1.2.0",
     "postcss": "8.5.34",
-    "postcss-value-parser": "4.2.0",
     "typescript": "^5.9.3",
     "wrangler": "4.169.0"
   }

@@ -27,6 +27,9 @@ importers:
       '@axe-core/playwright':
         specifier: 4.14.1
         version: 4.14.1(playwright-core@1.65.1)
+      '@nickroyofficial/starter-checks':
+        specifier: workspace:*
+        version: link:packages/starter-checks
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -42,15 +45,27 @@ importers:
       postcss:
         specifier: 8.5.34
         version: 8.5.34
-      postcss-value-parser:
-        specifier: 4.2.0
-        version: 4.2.0
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
       wrangler:
         specifier: 4.169.0
         version: 4.169.0(@types/node@26.6.11)
+
+  packages/starter-checks:
+    dependencies:
+      cheerio:
+        specifier: 1.2.0
+        version: 1.2.0
+      postcss:
+        specifier: 8.5.34
+        version: 8.5.34
+      postcss-value-parser:
+        specifier: 4.2.0
+        version: 4.2.0
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
 packages:
 

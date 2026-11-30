@@ -2,9 +2,15 @@
 
 Public pages render a validated snapshot of published content. The snapshot is exported as portable JSON with stable IDs, URLs, Markdown copy, policy records, and image URLs. Use `pnpm content:export path/to/export.json` to write a new file. Back up native media and version history separately before migration.
 
+| Content source | Choose it when |
+|---|---|
+| Local Git content | You and your agent can edit content in the repo. Setup needs no external accounts. |
+| Sanity | A client needs a hosted editorial workspace and you want Sanity to manage the dataset. |
+| Self-hosted Payload | You can operate the admin app, database, and asset backups yourself. |
+
 ## Local Git content
 
-Set `content.provider` to `local` and choose a JSON file relative to `content/`. Keep images in `public/` or use approved HTTPS image URLs. The site is the same when you switch providers if the imported content, assets, and theme stay the same.
+Set `content.provider` to `local` and choose a JSON file relative to `content/`. Edit the JSON file directly. Page body fields accept Markdown. Keep images in `public/` or use approved HTTPS image URLs. Local content is a complete starting point for a site you maintain in Git.
 
 ## Sanity
 
@@ -22,4 +28,9 @@ Set `content.provider` to `local` and choose a JSON file relative to `content/`.
 4. In the website, set `content.provider` to `payload` and `PAYLOAD_URL` to the CMS origin. For draft preview in the Astro dev server, set `CMS_DRAFTS=1` and `PAYLOAD_API_KEY` from a Payload user allowed to read drafts. Set `PAYLOAD_PREVIEW_ORIGIN` in the CMS to the local Astro origin to open saved drafts from the admin.
 5. On your CMS host, run `pnpm build`, then `pnpm migrate` with the production database settings, then `pnpm start`. Use TLS and a persistent volume for SQLite and uploaded media. For a first live install, initialize users and import approved content through a protected connection. Set `PAYLOAD_DEPLOY_HOOK_URL` on the CMS server if you want publish changes to queue a Workers Builds deployment.
 
-Before switching a live site, export the source, compare routes and representative entries using the same theme, and confirm the destination can publish, unpublish, and rebuild. A failed build should leave the prior deployment active. Verify the previous release and data backups before changing the production provider.
+## Verify a provider change
+
+1. Export published content with `pnpm content:export /path/to/before.json`. Keep a separate native backup of media and version history.
+2. Seed the target in staging, then change the provider and credentials in the staging checkout.
+3. Run `pnpm content:export --compare /path/to/before.json`. It reports changed, added, and missing records even if providers return them in different orders. Review intentional differences such as moved image URLs.
+4. Run `pnpm verify`. In staging, check key pages and confirm a publish, an unpublish, and a rebuild. Keep the previous deployment and source backup available until the new provider passes the live checks.

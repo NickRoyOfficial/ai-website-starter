@@ -1,11 +1,12 @@
 {
   "reviews": {
-    "content": "",
-    "accessibility": "",
-    "privacy": "",
-    "deployment": "",
-    "recovery": "",
-    "formDelivery": ""
+    "content": null,
+    "accessibility": null,
+    "privacy": null,
+    "deployment": null,
+    "recovery": null,
+    "formDelivery": null,
+    "liveFormDelivery": null
   },
   "policyExceptions": {}
 }

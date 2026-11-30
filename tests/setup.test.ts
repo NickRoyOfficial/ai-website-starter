@@ -10,6 +10,7 @@ import { profiles, type ProfileName } from "../src/lib/profiles.ts";
 import { profileFiles } from "../tools/profile-files.ts";
 
 const cli = fileURLToPath(new URL("../tools/site-init.ts", import.meta.url));
+const contentExport = fileURLToPath(new URL("../tools/content-export.ts", import.meta.url));
 const check = fileURLToPath(new URL("../tools/check-output.ts", import.meta.url));
 
 test("all launchable profiles start with valid sample pages", async () => {
@@ -48,7 +49,12 @@ test("site setup previews changes, runs once, and preserves edits", async () => 
     assert.match(briefContents, /Component reference \| \.\.\/design-kit\/COMPONENTS\.md/);
     const contentFile = join(directory, "content", "site.json");
     const content = await readFile(contentFile, "utf8");
-    assert.equal(JSON.parse(content).settings.name, "Example Studio");
+    const project = contentSchema.parse(JSON.parse(content));
+    assert.equal(project.settings.name, "Example Studio");
+    assert.equal(project.pages.find(({ path }) => path === "/")?.heading, "Example Studio");
+    assert.equal(project.pages.some(({ kind }) => kind === "work"), false);
+    assert.ok(project.pages.every(({ sample }) => sample));
+    assert.doesNotMatch(content, /Rook|Relay|Shelf/);
     assert.match(run(...common).stdout, /already set up/);
     const brief = join(directory, "project", "brief.md");
     await writeFile(brief, "A customized brief\n");
@@ -70,6 +76,28 @@ test("build checker distinguishes assets from directories and reports bad fragme
     assert.equal(result.status, 1);
     assert.match(result.stderr, /missing path \/assets\//);
     assert.match(result.stderr, /malformed URL #%ZZ/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("CMS snapshot comparison ignores provider ordering and reports a changed record", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "ai-starter-content-"));
+  const snapshot = join(directory, "content.json");
+  const run = (...flags: string[]) => spawnSync(process.execPath, [contentExport, ...flags], {
+    encoding: "utf8", env: { ...process.env, SITE_FIXTURE: "studio" },
+  });
+  try {
+    assert.equal(run(snapshot).status, 0);
+    const content = JSON.parse(await readFile(snapshot, "utf8"));
+    content.pages.reverse();
+    await writeFile(snapshot, JSON.stringify(content));
+    assert.equal(run("--compare", snapshot).status, 0);
+    content.pages[0].summary = "Different published summary.";
+    await writeFile(snapshot, JSON.stringify(content));
+    const diff = run("--compare", snapshot);
+    assert.equal(diff.status, 1);
+    assert.match(diff.stderr, new RegExp("Page " + content.pages[0].id + " changed"));
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

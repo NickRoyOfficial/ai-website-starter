@@ -26,7 +26,14 @@
         "label": "Read the journal",
         "path": "/articles/"
       },
-      "sample": true
+      "sample": true,
+      "body": "## About the journal\n\nField Notes looks closely at the everyday places people rely on. Explore the archive by article or follow the RSS feed.",
+      "image": {
+        "src": "/examples/field-cover.webp",
+        "alt": "Outdoor concrete steps lined with moss and ferns",
+        "width": 1200,
+        "height": 800
+      }
     },
     {
       "id": "articles",
