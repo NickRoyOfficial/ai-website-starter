@@ -24,6 +24,8 @@ jobs:
       - run: npm install --global pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm examples:build
+        env:
+          STARTER_EXAMPLE_URL: https://nickroyofficial.github.io/ai-website-starter/
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist-examples/

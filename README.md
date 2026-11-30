@@ -27,6 +27,6 @@ Choose `studio`, `portfolio`, or `editorial`. Preview the site at `http://127.0.
 
 ## 👀 See it in use
 
-[Explore Rook Studio and Field Notes](docs/examples/README.md). See two distinct sites built on the same foundation, with screenshots, runnable examples, and launch reports.
+[Open the live gallery](https://nickroyofficial.github.io/ai-website-starter/) to explore Rook Studio and Field Notes. [See the source examples and launch reports](docs/examples/README.md).
 
 [Start and customize](docs/workflows/start.md) · [Connect a CMS](docs/workflows/cms.md) · [Verify a launch](docs/workflows/launch.md) · [Upgrade shared checks](docs/workflows/upgrade.md) · [MIT license](LICENSE)
